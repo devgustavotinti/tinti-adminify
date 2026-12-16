@@ -1,8 +1,8 @@
 {
-  "version": "4.1.0",
-  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.1.0.zip",
+  "version": "4.2.0",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.2.0.zip",
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.1.0\n- Adicionada verificação de atualizações por manifesto público no GitHub.\n- Incluído link para verificar atualizações manualmente na lista de plugins.\n- Atualizações são instaladas pelo fluxo nativo do WordPress.\n- Atualizações automáticas desativadas para o Tinti Adminify."
+  "changelog": "4.2.0\n- Organize os menus laterais e submenus por arrastar e soltar.\n- Use os controles de subir e descer como alternativa ao arraste.\n- Salve a ordem global e mantenha a visibilidade específica por perfil.\n- Restaure a ordem original do WordPress.\n- Adicionado botão de retorno às configurações principais.\n- Corrigidos hover, foco e seleção para a identidade roxa da Tinti."
 }
