@@ -1,0 +1,42 @@
+/* Native WordPress navigation, responsive SaaS-inspired shell. */
+body.tinti-modern{--ta-bg:#f4f5f9;--ta-surface:#fff;--ta-ink:#20243a;--ta-muted:#687086;--ta-line:#e6e8f0;--ta-menu:#fff;--ta-menu-text:#465068;--ta-menu-hover:#f0edf9;background:var(--ta-bg);color:var(--ta-ink)}
+body.tinti-sidebar-dark{--ta-menu:#202238;--ta-menu-text:#e1e3ed;--ta-menu-hover:#35364e}
+.tinti-modern #wpadminbar{background:#fff;color:var(--ta-ink);box-shadow:0 1px 0 var(--ta-line)}
+.tinti-modern #wpadminbar .ab-item,.tinti-modern #wpadminbar a.ab-item,.tinti-modern #wpadminbar .ab-icon:before,.tinti-modern #wpadminbar .ab-item:before{color:#465068}
+.tinti-modern #wpadminbar .ab-top-menu>li:hover>.ab-item,.tinti-modern #wpadminbar .ab-top-menu>li.hover>.ab-item{background:#eceaf5;color:#20243a}
+.tinti-modern #wpadminbar .ab-sub-wrapper{background:#fff;box-shadow:0 8px 24px #20243a20;border:1px solid var(--ta-line)}
+.tinti-modern #adminmenuback,.tinti-modern #adminmenuwrap,.tinti-modern #adminmenu{background:var(--ta-menu)}
+.tinti-modern #adminmenu a,.tinti-modern #adminmenu div.wp-menu-image:before{color:var(--ta-menu-text)}
+.tinti-modern #adminmenu li.menu-top{border-radius:9px;margin:3px 8px;min-height:38px}
+.tinti-modern #adminmenu a.menu-top{border-radius:9px;min-height:38px;font-weight:500}
+.tinti-modern #adminmenu div.wp-menu-image{height:38px}
+.tinti-modern #adminmenu div.wp-menu-image:before{padding-top:10px}
+.tinti-modern #adminmenu div.wp-menu-name{padding-top:10px;padding-bottom:10px}
+.tinti-modern #adminmenu li.menu-top:hover,.tinti-modern #adminmenu li.opensub>a.menu-top,.tinti-modern #adminmenu li>a:focus{background:var(--ta-menu-hover);color:var(--ta-menu-text)}
+.tinti-modern #adminmenu li.current a.menu-top,.tinti-modern #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu{background:var(--tinti-accent);color:#fff}
+.tinti-modern #adminmenu li.current div.wp-menu-image:before,.tinti-modern #adminmenu li.wp-has-current-submenu div.wp-menu-image:before{color:#fff}
+.tinti-modern #adminmenu .wp-submenu{background:var(--ta-menu);border-radius:8px;box-shadow:0 8px 24px #20243a18;padding:8px}
+.tinti-modern #adminmenu .wp-has-current-submenu .wp-submenu{box-shadow:none;background:transparent;padding:6px 0 6px 10px}
+.tinti-modern #adminmenu .wp-submenu a{color:var(--ta-menu-text);border-radius:6px;padding:8px 10px}
+.tinti-modern #adminmenu .wp-submenu a:hover,.tinti-modern #adminmenu .wp-submenu a:focus,.tinti-modern #adminmenu .wp-submenu .current a{background:var(--ta-menu-hover);color:var(--ta-menu-text)}
+.tinti-modern #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu:after,.tinti-modern #adminmenu li.current a.menu-top:after{display:none}
+.tinti-modern #collapse-button{color:var(--ta-menu-text)}
+.tinti-modern .tinti-workspace{display:flex;align-items:center;gap:12px;margin:18px 20px 0 0;padding:13px 18px;background:#fff;border:1px solid var(--ta-line);border-radius:12px;box-shadow:0 2px 8px #20243a05}
+.tinti-workspace-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tinti-accent);color:white;flex:none}
+.tinti-workspace strong,.tinti-workspace small{display:block}.tinti-workspace strong{font-size:14px}.tinti-workspace small{font-size:11px;color:#687086;margin-top:3px}.tinti-visit{margin-left:auto;text-decoration:none;font-weight:600;color:#465068;white-space:nowrap}
+.tinti-modern .wrap{margin-top:24px}.tinti-modern .wrap h1{font-size:26px;font-weight:650;letter-spacing:-.7px;color:var(--ta-ink)}
+.tinti-modern .postbox,.tinti-modern .stuffbox,.tinti-modern .card,.tinti-modern .welcome-panel{border:1px solid var(--ta-line);border-radius:14px;box-shadow:0 3px 12px #20243a07}
+.tinti-modern .postbox .hndle{border-bottom-color:var(--ta-line);padding:14px}.tinti-modern .postbox .inside{padding:0 16px 16px}
+.tinti-modern .button,.tinti-modern .button-secondary{border-radius:8px;min-height:32px}
+.tinti-modern .button-primary{background:var(--tinti-accent);border-color:var(--tinti-accent);color:#fff}.tinti-modern .button-primary:hover,.tinti-modern .button-primary:focus{background:var(--tinti-accent);border-color:var(--tinti-accent);filter:brightness(.88);color:#fff}
+.tinti-modern input[type=text],.tinti-modern input[type=search],.tinti-modern input[type=email],.tinti-modern select,.tinti-modern textarea{border-radius:8px;border-color:#cdd2df}
+.tinti-modern .wp-list-table{border:1px solid var(--ta-line);border-radius:12px;border-spacing:0;box-shadow:0 3px 12px #20243a07}.tinti-modern .wp-list-table thead th,.tinti-modern .wp-list-table thead td{background:#f9fafc;padding-top:12px;padding-bottom:12px}.tinti-modern .wp-list-table tbody td,.tinti-modern .wp-list-table tbody th{padding-top:13px;padding-bottom:13px}.tinti-modern .striped>tbody>:nth-child(odd){background:#f8f9fc}
+.tinti-modern .notice{border-radius:8px}.tinti-modern .nav-tab{border-radius:8px 8px 0 0}
+@media(min-width:961px){body.tinti-modern:not(.folded) #adminmenuback,body.tinti-modern:not(.folded) #adminmenuwrap,body.tinti-modern:not(.folded) #adminmenu{width:214px}body.tinti-modern:not(.folded) #adminmenuback{border-right:1px solid var(--ta-line)}body.tinti-modern:not(.folded) #wpcontent,body.tinti-modern:not(.folded) #wpfooter{margin-left:214px}body.tinti-modern:not(.folded) #adminmenu .wp-submenu{left:206px}body.tinti-modern:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu{left:auto}body.tinti-modern:not(.folded) #adminmenu{margin-top:18px}body.tinti-modern:not(.folded) #wpcontent{padding-left:24px}}
+@media(max-width:960px){.tinti-modern #adminmenu li.menu-top{margin:2px 0}.tinti-modern .tinti-workspace{margin-right:10px}.tinti-modern .wrap h1{font-size:22px}}
+body.tinti-modern.folded #adminmenu li.menu-top{margin:2px 0}
+@media(max-width:782px){.tinti-modern .tinti-workspace{margin-top:12px;padding:10px}.tinti-modern .wrap{margin-top:12px}.tinti-modern .wp-list-table tbody td,.tinti-modern .wp-list-table tbody th{padding-top:8px;padding-bottom:8px}}
+body.tinti-sidebar-dark{--ta-menu:#12151B;--ta-menu-text:#f8f8f8;--ta-menu-hover:#30323b}body.tinti-sidebar-purple{--ta-menu:#3F1954;--ta-menu-text:#fff;--ta-menu-hover:#59306d}
+.tinti-modern #adminmenu .tinti-brand{margin:4px 12px 20px;padding:8px 2px;border-bottom:1px solid #8883}.tinti-brand-link{display:flex!important;align-items:center;gap:8px;min-height:42px;font-weight:650;overflow:hidden}.tinti-brand-link img{display:block;max-width:100%;max-height:60px;object-fit:contain}.tinti-modern.folded #adminmenu .tinti-brand{margin:4px;padding:2px}.tinti-modern.folded .tinti-brand-link span:not(.dashicons){display:none}.tinti-modern.folded .tinti-brand-link img{max-height:28px}
+.tinti-overview{margin:20px 20px 20px 0}.tinti-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(110deg,#fff,#f3e9fc);border:1px solid var(--ta-line);padding:24px;border-radius:16px}.tinti-hero h2{font-size:22px;margin:0 0 8px}.tinti-hero p{margin:0;color:var(--ta-muted)}.tinti-period{color:var(--ta-muted);margin:16px 0 8px}.tinti-metrics,.tinti-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.tinti-metrics>div,.tinti-shortcuts>a{background:white;border:1px solid var(--ta-line);border-radius:12px;padding:18px;box-shadow:0 3px 12px #20243a07}.tinti-metrics span{display:block;color:var(--ta-muted)}.tinti-metrics strong{display:block;font-size:24px;line-height:1.3;margin-top:10px}.tinti-metrics strong span{display:inline;color:inherit}.tinti-shortcuts>a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--ta-ink);font-weight:600}.tinti-shortcuts>a:hover{border-color:var(--tinti-accent)}.tinti-shortcuts .dashicons{color:var(--tinti-accent)}
+@media(max-width:782px){.tinti-overview{margin-right:10px}.tinti-hero{padding:16px;flex-wrap:wrap}.tinti-metrics,.tinti-shortcuts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}

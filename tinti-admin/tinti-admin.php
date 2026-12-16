@@ -1,0 +1,263 @@
+<?php
+/**
+ * Plugin Name: Tinti Adminify
+ * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
+ * Version: 4.1.0
+ * Author: Tinti Marketing
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ * License: GPL-2.0-or-later
+ */
+if (!defined('ABSPATH')) exit;
+function tinti_admin_options() {
+    return wp_parse_args(get_option('tinti_admin_options', array()), array('primary'=>'#9206E5','logo'=>0,'menu_logo'=>0,'dashboard'=>1,'menu_bg'=>'','modern'=>1,'hide_wp'=>1,'login_bg'=>'#F8F8F8','sidebar'=>'light','logo_height'=>96));
+}
+add_action('admin_init', function(){
+    register_setting('tinti_admin_group','tinti_admin_options',array('type'=>'array','sanitize_callback'=>function($v){
+        $v=is_array($v)?$v:array();
+        $id=absint($v['logo']??0);
+        return array('primary'=>sanitize_hex_color($v['primary']??'')?:'#9206E5','login_bg'=>sanitize_hex_color($v['login_bg']??'')?:'#F8F8F8','logo'=>wp_attachment_is_image($id)?$id:0,'menu_logo'=>wp_attachment_is_image(absint($v['menu_logo']??0))?absint($v['menu_logo']):0,'dashboard'=>empty($v['dashboard'])?0:1,'menu_bg'=>sanitize_hex_color($v['menu_bg']??'')?:'','sidebar'=>in_array($v['sidebar']??'',array('light','dark','purple'),true)?$v['sidebar']:'light','logo_height'=>max(40,min(180,absint($v['logo_height']??96))),'modern'=>empty($v['modern'])?0:1,'hide_wp'=>empty($v['hide_wp'])?0:1);
+    }));
+});
+add_filter('admin_body_class',function($classes){$o=tinti_admin_options();return $classes.($o['modern']?' tinti-modern tinti-sidebar-'.(in_array($o['sidebar'],array('light','dark','purple'),true)?$o['sidebar']:'light'):'');});
+add_action('admin_menu',function(){add_options_page('Tinti Adminify','Tinti Adminify','manage_options','tinti-admin','tinti_admin_page');
+    add_options_page('Controle de menus','Controle de menus','manage_options','tinti-admin-menus','tinti_admin_menus_page');});
+add_action('admin_enqueue_scripts',function($hook){
+    $o=tinti_admin_options();
+    if($o['modern']){
+        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.1.0');
+        wp_add_inline_style('tinti-admin',':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';}');
+        if(sanitize_hex_color($o['menu_bg'])) wp_add_inline_style('tinti-admin','body.tinti-modern{--ta-menu:'.sanitize_hex_color($o['menu_bg']).';}');
+    }
+    if(in_array($hook,array('settings_page_tinti-admin','settings_page_tinti-admin-menus'),true)){
+        wp_enqueue_media(); wp_enqueue_style('wp-color-picker');
+        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker'),'4.1.0',true);
+        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.1.0');
+    }
+});
+function tinti_admin_page(){
+    if(!current_user_can('manage_options')) return;
+    $o=tinti_admin_options(); $logo=wp_get_attachment_image_url($o['logo'],'medium');
+    ?>
+    <div class="wrap tinti-settings"><h1>Tinti Adminify</h1><p>Personalize a experiência administrativa sem alterar o site público.</p>
+    <p><a class="button button-secondary" href="<?php echo esc_url(admin_url('options-general.php?page=tinti-admin-menus')); ?>">Configurar menus por perfil</a></p>
+    <form method="post" action="options.php"><?php settings_fields('tinti_admin_group'); ?>
+    <section><h2>Painel administrativo</h2><p><label><input type="checkbox" name="tinti_admin_options[modern]" value="1" <?php checked($o['modern'],1); ?>> Ativar visual moderno</label></p>
+    <p><label><input type="checkbox" name="tinti_admin_options[hide_wp]" value="1" <?php checked($o['hide_wp'],1); ?>> Ocultar ícone do WordPress na barra administrativa</label></p>
+    <p><label for="tinti-primary">Cor de destaque</label></p><input id="tinti-primary" class="tinti-color" name="tinti_admin_options[primary]" value="<?php echo esc_attr($o['primary']); ?>" data-default-color="#9206E5">
+    <p><label for="tinti-sidebar">Estilo do menu lateral</label></p><select id="tinti-sidebar" name="tinti_admin_options[sidebar]"><option value="light" <?php selected($o['sidebar'],'light'); ?>>Claro</option><option value="dark" <?php selected($o['sidebar'],'dark'); ?>>Escuro</option><option value="purple" <?php selected($o['sidebar'],'purple'); ?>>Roxo Tinti</option></select>
+    <p><label for="tinti-menu-bg">Fundo personalizado do menu (opcional; limpe para usar o estilo)</label></p><input id="tinti-menu-bg" class="tinti-color" name="tinti_admin_options[menu_bg]" value="<?php echo esc_attr($o['menu_bg']); ?>">
+    <p>Logo do menu lateral</p><?php tinti_admin_media_field('menu_logo',$o['menu_logo']); ?>
+    <p><label><input type="checkbox" name="tinti_admin_options[dashboard]" value="1" <?php checked($o['dashboard'],1); ?>> Exibir visão geral e atalhos no painel</label></p></section>
+    <section><h2>Tela de login</h2><p>Escolha uma imagem da biblioteca de mídia. A proporção original será preservada.</p>
+    <input type="hidden" id="tinti-logo-id" name="tinti_admin_options[logo]" value="<?php echo esc_attr($o['logo']); ?>">
+    <div class="tinti-logo-preview"><img alt="Logo do login" id="tinti-logo-preview" src="<?php echo esc_url($logo?:''); ?>" <?php if(!$logo) echo 'hidden'; ?>></div>
+    <p><button type="button" class="button" id="tinti-choose-logo">Escolher logo</button> <button type="button" class="button" id="tinti-remove-logo">Remover logo</button></p>
+    <p><label for="tinti-height">Altura da logo (px)</label></p><input type="number" id="tinti-height" min="40" max="180" name="tinti_admin_options[logo_height]" value="<?php echo esc_attr($o['logo_height']); ?>">
+    <p><label for="tinti-bg">Cor do fundo</label></p><input id="tinti-bg" class="tinti-color" name="tinti_admin_options[login_bg]" value="<?php echo esc_attr($o['login_bg']); ?>" data-default-color="#F8F8F8">
+    <p><a href="<?php echo esc_url(wp_login_url()); ?>" target="_blank" rel="noopener noreferrer">Abrir login (use janela anônima para visualizar)</a></p></section>
+    <?php submit_button('Salvar personalização'); ?></form></div><?php
+}
+add_action('admin_bar_menu',function($bar){if(is_admin() && tinti_admin_options()['hide_wp']) $bar->remove_node('wp-logo');},999);
+add_action('login_enqueue_scripts',function(){
+    $o=tinti_admin_options();
+    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.1.0');
+    $css=':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';--tinti-login-bg:'.(sanitize_hex_color($o['login_bg'])?:'#F8F8F8').';}';
+    $url=wp_get_attachment_image_url($o['logo'],'large');
+    if($url){$css.='body.login h1 a{background-image:url("'.esc_url_raw($url).'");background-size:contain;width:100%;height:'.max(40,min(180,absint($o['logo_height']))).'px;}';}
+    wp_add_inline_style('tinti-login',$css);
+});
+add_filter('login_headerurl',function($url){return tinti_admin_options()['logo']?home_url('/'):$url;});
+add_filter('login_headertext',function($text){return tinti_admin_options()['logo']?get_bloginfo('name'):$text;});
+
+add_action('in_admin_header',function(){
+    if(!tinti_admin_options()['modern']) return;
+    echo '<div class="tinti-workspace"><span class="tinti-workspace-mark" aria-hidden="true"><span class="dashicons dashicons-screenoptions"></span></span><span><strong>'.esc_html(get_bloginfo('name')).'</strong><small>Área administrativa</small></span><a class="tinti-visit" href="'.esc_url(home_url('/')).'" target="_blank" rel="noopener noreferrer">Ver site <span aria-hidden="true">↗</span></a></div>';
+});
+
+function tinti_admin_media_field($key,$id){
+    $url=wp_get_attachment_image_url($id,'medium');
+    echo '<div class="tinti-media-field"><input type="hidden" name="tinti_admin_options['.esc_attr($key).']" value="'.esc_attr($id).'"><div class="tinti-logo-preview"><img alt="Logo do menu" src="'.esc_url($url?:'').'" '.($url?'':'hidden').'></div><p><button type="button" class="button tinti-media-choose">Escolher logo</button> <button type="button" class="button tinti-media-remove">Remover logo</button></p></div>';
+}
+add_action('admin_enqueue_scripts',function(){
+    $o=tinti_admin_options(); if(!$o['modern']) return;
+    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.1.0',true);
+    wp_localize_script('tinti-shell','tintiShell',array('logo'=>wp_get_attachment_image_url($o['menu_logo'],'medium')?:'','name'=>get_bloginfo('name'),'home'=>admin_url('index.php')));
+});
+add_action('admin_notices',function(){
+    $screen=get_current_screen(); $o=tinti_admin_options();
+    if(!$screen || $screen->id!=='dashboard' || !$o['modern'] || !$o['dashboard']) return;
+    echo '<section class="tinti-overview"><div class="tinti-hero"><div><h2>Bem-vindo(a), '.esc_html(wp_get_current_user()->display_name).'!</h2><p>Gerencie seu site em um só lugar.</p></div><a class="button button-primary" href="'.esc_url(home_url('/')).'">Ver site</a></div>';
+    if(function_exists('wc_get_orders') && current_user_can('view_woocommerce_reports')){
+        // Use WooCommerce CRUD, compatible with HPOS. Cache only aggregate figures.
+        $key='tinti_stats_v4_1'; $stats=get_transient($key);
+        if(!is_array($stats)){
+            try {
+                $from=(new DateTimeImmutable('today',wp_timezone()))->modify('-29 days')->getTimestamp();
+                $args=array('type'=>'shop_order','status'=>array('wc-processing','wc-completed'),'date_paid'=>'>='.$from,'limit'=>100,'paginate'=>true,'return'=>'objects');
+                $page=1;$total=0.0;$count=0;$complete=true;$currency=get_woocommerce_currency();$mixed=false;
+                do { $args['page']=$page; $result=wc_get_orders($args); foreach($result->orders as $order){$count++;if($order->get_currency()!==$currency){$mixed=true;continue;} $total+=max(0,(float)$order->get_total()-(float)$order->get_total_refunded());} $page++; if($page>10 && $page<=$result->max_num_pages){$complete=false;break;} } while($page<=$result->max_num_pages);
+                $stats=array('count'=>(int)$result->total,'total'=>$total,'complete'=>$complete&&!$mixed,'currency'=>$currency);set_transient($key,$stats,5*MINUTE_IN_SECONDS);
+            } catch(Throwable $e){$stats=null;}
+        }
+        if(is_array($stats)){
+            echo '<p class="tinti-period">Últimos 30 dias · pedidos pagos em processamento ou concluídos · atualização a cada 5 minutos</p><div class="tinti-metrics"><div><span>Pedidos pagos</span><strong>'.esc_html(number_format_i18n($stats['count'])).'</strong></div><div><span>Valor dos pedidos, menos reembolsos</span><strong>'.($stats['complete']?wp_kses_post(wc_price($stats['total'],array('currency'=>$stats['currency']))):'Indisponível').'</strong></div>';
+            if(current_user_can('list_users')){ $users=count_users(); echo '<div><span>Contas com perfil Cliente (total)</span><strong>'.esc_html(number_format_i18n($users['avail_roles']['customer']??0)).'</strong></div>'; }
+            echo '</div>'; if(!$stats['complete']) echo '<p>Valor indisponível: limite de consulta ou moedas diferentes.</p>';
+        }else echo '<p>Não foi possível consultar os indicadores agora.</p>';
+    }
+    $links=array(array('edit_posts','post-new.php','Novo post','admin-post'),array('edit_pages','post-new.php?post_type=page','Nova página','admin-page'),array('upload_files','upload.php','Biblioteca de mídia','admin-media'),array('edit_products','post-new.php?post_type=product','Novo produto','cart'),array('edit_shop_orders',class_exists('Automattic\WooCommerce\Utilities\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()?'admin.php?page=wc-orders':'edit.php?post_type=shop_order','Pedidos','list-view'),array('manage_options','options-general.php?page=tinti-admin','Personalizar painel','admin-appearance'));
+    echo '<h3>Acesso rápido</h3><div class="tinti-shortcuts">';foreach($links as $link){if(!current_user_can($link[0]) || ($link[0]==='edit_products'&&!post_type_exists('product')))continue;echo '<a href="'.esc_url(admin_url($link[1])).'"><span class="dashicons dashicons-'.esc_attr($link[3]).'" aria-hidden="true"></span>'.esc_html($link[2]).'</a>';}echo '</div></section>';
+});
+
+
+/**
+ * Tinti Adminify - visual admin menu visibility by role.
+ * This feature hides selected menu entries from the sidebar. It does not
+ * replace WordPress capabilities or block every direct URL/AJAX endpoint.
+ */
+add_action('admin_init', function(){
+    register_setting('tinti_admin_menus_group', 'tinti_admin_menu_visibility', array(
+        'type' => 'array',
+        'sanitize_callback' => 'tinti_admin_sanitize_menu_visibility',
+        'default' => array(),
+    ));
+});
+
+function tinti_admin_sanitize_menu_visibility($value) {
+    $existing = get_option('tinti_admin_menu_visibility', array());
+    $clean = is_array($existing) ? $existing : array();
+    if (!is_array($value)) return $clean;
+    $roles = wp_roles()->roles;
+    foreach ($value as $role => $rules) {
+        $role = sanitize_key($role);
+        if (!$role || $role === 'administrator' || !isset($roles[$role]) || !is_array($rules)) continue;
+        $clean[$role] = array('menus' => array(), 'submenus' => array());
+        if (!empty($rules['menus']) && is_array($rules['menus'])) {
+            foreach ($rules['menus'] as $slug) {
+                $slug = sanitize_text_field(wp_unslash($slug));
+                if ($slug !== '') $clean[$role]['menus'][] = $slug;
+            }
+            $clean[$role]['menus'] = array_values(array_unique($clean[$role]['menus']));
+        }
+        if (!empty($rules['submenus']) && is_array($rules['submenus'])) {
+            foreach ($rules['submenus'] as $parent => $children) {
+                $parent = sanitize_text_field(wp_unslash($parent));
+                if ($parent === '' || !is_array($children)) continue;
+                foreach ($children as $child) {
+                    $child = sanitize_text_field(wp_unslash($child));
+                    if ($child !== '') $clean[$role]['submenus'][$parent][] = $child;
+                }
+                if (!empty($clean[$role]['submenus'][$parent])) {
+                    $clean[$role]['submenus'][$parent] = array_values(array_unique($clean[$role]['submenus'][$parent]));
+                } else {
+                    unset($clean[$role]['submenus'][$parent]);
+                }
+            }
+        }
+    }
+    return $clean;
+}
+
+function tinti_admin_menu_label($raw) {
+    $label = preg_replace('/<span[^>]*>.*?<\/span>/s', '', (string) $raw);
+    $label = wp_strip_all_tags($label);
+    return trim(html_entity_decode($label, ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8'));
+}
+
+function tinti_admin_menus_page() {
+    if (!current_user_can('manage_options')) return;
+    global $menu, $submenu;
+    $roles = wp_roles()->roles;
+    unset($roles['administrator']); // Keep the full menu for site administrators.
+    $selected_role = isset($_GET['role']) ? sanitize_key(wp_unslash($_GET['role'])) : '';
+    if (!$selected_role || !isset($roles[$selected_role])) {
+        $role_keys = array_keys($roles);
+        $selected_role = $role_keys ? $role_keys[0] : '';
+    }
+    $saved = get_option('tinti_admin_menu_visibility', array());
+    $role_rules = isset($saved[$selected_role]) && is_array($saved[$selected_role]) ? $saved[$selected_role] : array();
+    $hidden_menus = isset($role_rules['menus']) && is_array($role_rules['menus']) ? $role_rules['menus'] : array();
+    $hidden_submenus = isset($role_rules['submenus']) && is_array($role_rules['submenus']) ? $role_rules['submenus'] : array();
+    $menu_items = is_array($menu) ? $menu : array();
+    ?>
+    <div class="wrap tinti-settings tinti-menu-manager">
+        <h1>Controle de menus</h1>
+        <p>Escolha o perfil e marque os menus que essa pessoa não deve visualizar na barra lateral.</p>
+        <div class="tinti-role-tabs">
+            <?php foreach ($roles as $role_key => $role_data) : ?>
+                <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('options-general.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
+            <?php endforeach; ?>
+        </div>
+        <?php if (!$selected_role) : ?>
+            <div class="notice notice-warning"><p>Não há perfis editáveis além de Administrador. Crie ou atribua outro perfil para configurar o menu da cliente.</p></div>
+        <?php else : ?>
+            <form method="post" action="options.php">
+                <?php settings_fields('tinti_admin_menus_group'); ?>
+                <input type="hidden" name="tinti_admin_menu_visibility[<?php echo esc_attr($selected_role); ?>][menus]" value="">
+                <input type="hidden" name="tinti_admin_menu_visibility[<?php echo esc_attr($selected_role); ?>][submenus]" value="">
+                <div class="tinti-menu-help"><strong>Como funciona:</strong> marque um menu principal para ocultar ele inteiro, incluindo seus submenus. Abra “Submenus” para ocultar apenas opções específicas.</div>
+                <div class="tinti-menu-list">
+                <?php foreach ($menu_items as $item) :
+                    if (!is_array($item) || empty($item[2]) || strpos((string)$item[2], 'separator') === 0) continue;
+                    $parent_slug = (string) $item[2];
+                    $parent_label = tinti_admin_menu_label($item[0] ?? $parent_slug);
+                    if ($parent_label === '') $parent_label = $parent_slug;
+                    $children = isset($submenu[$parent_slug]) && is_array($submenu[$parent_slug]) ? $submenu[$parent_slug] : array();
+                    $parent_checked = in_array($parent_slug, $hidden_menus, true);
+                    ?>
+                    <details class="tinti-menu-item" <?php echo $parent_checked ? 'data-hidden="1"' : ''; ?>>
+                        <summary>
+                            <span class="tinti-menu-title"><?php echo esc_html($parent_label); ?></span>
+                            <label class="tinti-hide-control"><input type="checkbox" name="tinti_admin_menu_visibility[<?php echo esc_attr($selected_role); ?>][menus][]" value="<?php echo esc_attr($parent_slug); ?>" <?php checked($parent_checked); ?>> Ocultar menu inteiro</label>
+                        </summary>
+                        <?php if ($children) : ?>
+                            <div class="tinti-submenu-list"><strong>Submenus</strong>
+                            <?php foreach ($children as $child) :
+                                if (!is_array($child) || !isset($child[2])) continue;
+                                $child_slug = (string) $child[2];
+                                $child_label = tinti_admin_menu_label($child[0] ?? $child_slug);
+                                if ($child_label === '') $child_label = $child_slug;
+                                $child_checked = isset($hidden_submenus[$parent_slug]) && in_array($child_slug, $hidden_submenus[$parent_slug], true);
+                                ?>
+                                <label class="tinti-submenu-row"><input type="checkbox" name="tinti_admin_menu_visibility[<?php echo esc_attr($selected_role); ?>][submenus][<?php echo esc_attr($parent_slug); ?>][]" value="<?php echo esc_attr($child_slug); ?>" <?php checked($child_checked); ?>> <?php echo esc_html($child_label); ?></label>
+                            <?php endforeach; ?>
+                            </div>
+                        <?php else : ?>
+                            <p class="tinti-no-submenu">Este item não possui submenus.</p>
+                        <?php endif; ?>
+                    </details>
+                <?php endforeach; ?>
+                </div>
+                <?php submit_button('Salvar menus deste perfil'); ?>
+            </form>
+        <?php endif; ?>
+        <p class="description">Importante: esta ferramenta organiza o que aparece no menu lateral. Ela não substitui as permissões do WordPress nem bloqueia, sozinha, o acesso por URL direta. Para restringir ações e páginas de verdade, ajuste também a função/permissões do usuário.</p>
+    </div>
+    <?php
+}
+
+add_action('admin_menu', function() {
+    if (current_user_can('manage_options')) return; // Administrators always retain the complete menu.
+    $user = wp_get_current_user();
+    $all_rules = get_option('tinti_admin_menu_visibility', array());
+    if (!$user || empty($user->roles) || !is_array($all_rules)) return;
+    $hide_parents = array();
+    $hide_children = array();
+    foreach ($user->roles as $role) {
+        if (empty($all_rules[$role]) || !is_array($all_rules[$role])) continue;
+        $rules = $all_rules[$role];
+        if (!empty($rules['menus']) && is_array($rules['menus'])) $hide_parents = array_merge($hide_parents, $rules['menus']);
+        if (!empty($rules['submenus']) && is_array($rules['submenus'])) {
+            foreach ($rules['submenus'] as $parent => $children) {
+                if (is_array($children)) foreach ($children as $child) $hide_children[] = array((string)$parent, (string)$child);
+            }
+        }
+    }
+    foreach (array_unique($hide_parents) as $slug) remove_menu_page($slug);
+    foreach ($hide_children as $pair) remove_submenu_page($pair[0], $pair[1]);
+}, 9999);
+
+
+// GitHub public-release updater. Manual updates only.
+require_once __DIR__ . '/updater.php';
