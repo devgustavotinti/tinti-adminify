@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0
+- Adicionada escolha entre logo personalizada, logo do site (Identidade do site) e logo padrão do WordPress na tela de login.
+- O botão de remover restaura a logo nativa do WordPress sem alterar a identidade do site.
+- Tinti Adminify movido para item próprio no menu lateral, fora de Configurações.
+- Controle de menus passa a ser submenu do Tinti Adminify.
+- Endereços antigos de Configurações redirecionam para as novas páginas.
+
+
 ## 4.2.1
 - Corrigida a cor azul padrão do WordPress ao clicar, focar ou passar o mouse sobre o nome/logo do site no topo do menu lateral.
 - O link da marca agora usa as cores do tema Tinti: fundo lilás no hover/foco e contorno roxo acessível.

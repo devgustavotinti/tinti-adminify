@@ -1,8 +1,8 @@
 {
-  "version": "4.2.1",
-  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.2.1.zip",
+  "version": "4.3.0",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.3.0.zip",
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.2.1\n- Corrigida a cor azul padrão do WordPress ao clicar, focar ou passar o mouse sobre o nome/logo do site no topo do menu lateral.\n- O link da marca agora usa as cores do tema Tinti: fundo lilás no hover/foco e contorno roxo acessível."
+  "changelog": "4.3.0\n- Escolha entre logo personalizada, logo do site em Identidade do site e logo padrão do WordPress.\n- Remover a logo restaura a logo nativa sem alterar a identidade do site.\n- Tinti Adminify ganha item próprio no menu lateral, fora de Configurações.\n- Controle de menus passa a ser submenu do Tinti Adminify.\n- Endereços antigos são redirecionados para as novas páginas."
 }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti Adminify
  * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
- * Version: 4.2.1
+ * Version: 4.3.0
  * Author: Tinti Marketing
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -10,37 +10,69 @@
  */
 if (!defined('ABSPATH')) exit;
 function tinti_admin_options() {
-    return wp_parse_args(get_option('tinti_admin_options', array()), array('primary'=>'#9206E5','logo'=>0,'menu_logo'=>0,'dashboard'=>1,'menu_bg'=>'','modern'=>1,'hide_wp'=>1,'login_bg'=>'#F8F8F8','sidebar'=>'light','logo_height'=>96));
+    return wp_parse_args(get_option('tinti_admin_options', array()), array('primary'=>'#9206E5','logo'=>0,'login_logo_source'=>'custom','menu_logo'=>0,'dashboard'=>1,'menu_bg'=>'','modern'=>1,'hide_wp'=>1,'login_bg'=>'#F8F8F8','sidebar'=>'light','logo_height'=>96));
+}
+
+/**
+ * Return the attachment selected for the login logo.
+ * "site" uses the active theme's WordPress Site Identity logo.
+ * "custom" uses the image selected in Tinti Adminify.
+ * "wordpress" leaves the native WordPress login mark untouched.
+ */
+function tinti_admin_login_logo_id() {
+    $o = tinti_admin_options();
+    $source = isset($o['login_logo_source']) ? $o['login_logo_source'] : 'custom';
+    if ($source === 'wordpress') return 0;
+    $id = ($source === 'site') ? absint(get_theme_mod('custom_logo')) : absint($o['logo']);
+    return ($id && wp_attachment_is_image($id)) ? $id : 0;
 }
 add_action('admin_init', function(){
     register_setting('tinti_admin_group','tinti_admin_options',array('type'=>'array','sanitize_callback'=>function($v){
         $v=is_array($v)?$v:array();
         $id=absint($v['logo']??0);
-        return array('primary'=>sanitize_hex_color($v['primary']??'')?:'#9206E5','login_bg'=>sanitize_hex_color($v['login_bg']??'')?:'#F8F8F8','logo'=>wp_attachment_is_image($id)?$id:0,'menu_logo'=>wp_attachment_is_image(absint($v['menu_logo']??0))?absint($v['menu_logo']):0,'dashboard'=>empty($v['dashboard'])?0:1,'menu_bg'=>sanitize_hex_color($v['menu_bg']??'')?:'','sidebar'=>in_array($v['sidebar']??'',array('light','dark','purple'),true)?$v['sidebar']:'light','logo_height'=>max(40,min(180,absint($v['logo_height']??96))),'modern'=>empty($v['modern'])?0:1,'hide_wp'=>empty($v['hide_wp'])?0:1);
+        return array('primary'=>sanitize_hex_color($v['primary']??'')?:'#9206E5','login_bg'=>sanitize_hex_color($v['login_bg']??'')?:'#F8F8F8','logo'=>wp_attachment_is_image($id)?$id:0,'login_logo_source'=>in_array($v['login_logo_source']??'custom',array('custom','site','wordpress'),true)?$v['login_logo_source']:'custom','menu_logo'=>wp_attachment_is_image(absint($v['menu_logo']??0))?absint($v['menu_logo']):0,'dashboard'=>empty($v['dashboard'])?0:1,'menu_bg'=>sanitize_hex_color($v['menu_bg']??'')?:'','sidebar'=>in_array($v['sidebar']??'',array('light','dark','purple'),true)?$v['sidebar']:'light','logo_height'=>max(40,min(180,absint($v['logo_height']??96))),'modern'=>empty($v['modern'])?0:1,'hide_wp'=>empty($v['hide_wp'])?0:1);
     }));
 });
 add_filter('admin_body_class',function($classes){$o=tinti_admin_options();return $classes.($o['modern']?' tinti-modern tinti-sidebar-'.(in_array($o['sidebar'],array('light','dark','purple'),true)?$o['sidebar']:'light'):'');});
-add_action('admin_menu',function(){add_options_page('Tinti Adminify','Tinti Adminify','manage_options','tinti-admin','tinti_admin_page');
-    add_options_page('Controle de menus','Controle de menus','manage_options','tinti-admin-menus','tinti_admin_menus_page');});
+add_action('admin_menu',function(){
+    add_menu_page('Tinti Adminify','Tinti Adminify','manage_options','tinti-admin','tinti_admin_page','dashicons-admin-customizer',58);
+    add_submenu_page('tinti-admin','Controle de menus','Controle de menus','manage_options','tinti-admin-menus','tinti_admin_menus_page');
+});
+add_action('admin_init',function(){
+    global $pagenow;
+    if ($pagenow !== 'options-general.php' || empty($_GET['page'])) return;
+    $page = sanitize_key(wp_unslash($_GET['page']));
+    if (!in_array($page,array('tinti-admin','tinti-admin-menus'),true)) return;
+    $args = array('page'=>$page);
+    if ($page === 'tinti-admin-menus' && !empty($_GET['role'])) $args['role'] = sanitize_key(wp_unslash($_GET['role']));
+    wp_safe_redirect(add_query_arg($args,admin_url('admin.php')));
+    exit;
+},1);
+
 add_action('admin_enqueue_scripts',function($hook){
     $o=tinti_admin_options();
     if($o['modern']){
-        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.2.1');
+        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.3.0');
         wp_add_inline_style('tinti-admin',':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';}');
         if(sanitize_hex_color($o['menu_bg'])) wp_add_inline_style('tinti-admin','body.tinti-modern{--ta-menu:'.sanitize_hex_color($o['menu_bg']).';}');
     }
-    if(in_array($hook,array('settings_page_tinti-admin','settings_page_tinti-admin-menus'),true)){
+    if(in_array($hook,array('toplevel_page_tinti-admin','tinti-admin_page_tinti-admin-menus'),true)){
         wp_enqueue_media(); wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.2.1',true);
-        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.2.1');
+        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.3.0',true);
+        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.3.0');
     }
 });
 function tinti_admin_page(){
     if(!current_user_can('manage_options')) return;
-    $o=tinti_admin_options(); $logo=wp_get_attachment_image_url($o['logo'],'medium');
+    $o=tinti_admin_options();
+    $logo=wp_get_attachment_image_url($o['logo'],'medium');
+    $site_logo_id=absint(get_theme_mod('custom_logo'));
+    $site_logo=wp_attachment_is_image($site_logo_id)?wp_get_attachment_image_url($site_logo_id,'medium'):'';
+    $login_logo_source=$o['login_logo_source']??'custom';
+    $login_preview=$login_logo_source==='site'?$site_logo:($login_logo_source==='custom'?$logo:'');
     ?>
     <div class="wrap tinti-settings"><h1>Tinti Adminify</h1><p>Personalize a experiência administrativa sem alterar o site público.</p>
-    <p><a class="button button-secondary" href="<?php echo esc_url(admin_url('options-general.php?page=tinti-admin-menus')); ?>">Configurar menus por perfil</a></p>
+    <p><a class="button button-secondary" href="<?php echo esc_url(admin_url('admin.php?page=tinti-admin-menus')); ?>">Configurar menus por perfil</a></p>
     <form method="post" action="options.php"><?php settings_fields('tinti_admin_group'); ?>
     <section><h2>Painel administrativo</h2><p><label><input type="checkbox" name="tinti_admin_options[modern]" value="1" <?php checked($o['modern'],1); ?>> Ativar visual moderno</label></p>
     <p><label><input type="checkbox" name="tinti_admin_options[hide_wp]" value="1" <?php checked($o['hide_wp'],1); ?>> Ocultar ícone do WordPress na barra administrativa</label></p>
@@ -49,10 +81,24 @@ function tinti_admin_page(){
     <p><label for="tinti-menu-bg">Fundo personalizado do menu (opcional; limpe para usar o estilo)</label></p><input id="tinti-menu-bg" class="tinti-color" name="tinti_admin_options[menu_bg]" value="<?php echo esc_attr($o['menu_bg']); ?>">
     <p>Logo do menu lateral</p><?php tinti_admin_media_field('menu_logo',$o['menu_logo']); ?>
     <p><label><input type="checkbox" name="tinti_admin_options[dashboard]" value="1" <?php checked($o['dashboard'],1); ?>> Exibir visão geral e atalhos no painel</label></p></section>
-    <section><h2>Tela de login</h2><p>Escolha uma imagem da biblioteca de mídia. A proporção original será preservada.</p>
+    <section><h2>Tela de login</h2><p>Escolha qual identidade será exibida acima do formulário de acesso.</p>
     <input type="hidden" id="tinti-logo-id" name="tinti_admin_options[logo]" value="<?php echo esc_attr($o['logo']); ?>">
-    <div class="tinti-logo-preview"><img alt="Logo do login" id="tinti-logo-preview" src="<?php echo esc_url($logo?:''); ?>" <?php if(!$logo) echo 'hidden'; ?>></div>
-    <p><button type="button" class="button" id="tinti-choose-logo">Escolher logo</button> <button type="button" class="button" id="tinti-remove-logo">Remover logo</button></p>
+    <input type="hidden" id="tinti-logo-source" name="tinti_admin_options[login_logo_source]" value="<?php echo esc_attr($login_logo_source); ?>">
+    <div class="tinti-logo-preview"><img alt="Prévia da logo do login" id="tinti-logo-preview" src="<?php echo esc_url($login_preview?:''); ?>" <?php if(!$login_preview) echo 'hidden'; ?>></div>
+    <p class="tinti-login-logo-actions">
+        <button type="button" class="button" id="tinti-choose-logo">Enviar / escolher logo</button>
+        <button type="button" class="button" id="tinti-use-site-logo" data-logo-url="<?php echo esc_url($site_logo?:''); ?>" <?php disabled(!$site_logo); ?>>Usar logo do site</button>
+        <button type="button" class="button" id="tinti-remove-logo">Remover logo</button>
+    </p>
+    <p class="description" id="tinti-login-logo-status"><?php
+        if ($login_logo_source === 'site') {
+            echo $site_logo ? 'Usando a logo definida em Identidade do site.' : 'Nenhuma logo está cadastrada na Identidade do site. O login exibirá a logo padrão do WordPress.';
+        } elseif ($login_logo_source === 'custom' && $logo) {
+            echo 'Usando a logo personalizada selecionada para o login.';
+        } else {
+            echo 'Usando a logo padrão do WordPress. Remover a logo aqui não altera a identidade do site.';
+        }
+    ?></p>
     <p><label for="tinti-height">Altura da logo (px)</label></p><input type="number" id="tinti-height" min="40" max="180" name="tinti_admin_options[logo_height]" value="<?php echo esc_attr($o['logo_height']); ?>">
     <p><label for="tinti-bg">Cor do fundo</label></p><input id="tinti-bg" class="tinti-color" name="tinti_admin_options[login_bg]" value="<?php echo esc_attr($o['login_bg']); ?>" data-default-color="#F8F8F8">
     <p><a href="<?php echo esc_url(wp_login_url()); ?>" target="_blank" rel="noopener noreferrer">Abrir login (use janela anônima para visualizar)</a></p></section>
@@ -61,14 +107,15 @@ function tinti_admin_page(){
 add_action('admin_bar_menu',function($bar){if(is_admin() && tinti_admin_options()['hide_wp']) $bar->remove_node('wp-logo');},999);
 add_action('login_enqueue_scripts',function(){
     $o=tinti_admin_options();
-    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.2.1');
+    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.3.0');
     $css=':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';--tinti-login-bg:'.(sanitize_hex_color($o['login_bg'])?:'#F8F8F8').';}';
-    $url=wp_get_attachment_image_url($o['logo'],'large');
+    $logo_id=tinti_admin_login_logo_id();
+    $url=$logo_id?wp_get_attachment_image_url($logo_id,'large'):'';
     if($url){$css.='body.login h1 a{background-image:url("'.esc_url_raw($url).'");background-size:contain;width:100%;height:'.max(40,min(180,absint($o['logo_height']))).'px;}';}
     wp_add_inline_style('tinti-login',$css);
 });
-add_filter('login_headerurl',function($url){return tinti_admin_options()['logo']?home_url('/'):$url;});
-add_filter('login_headertext',function($text){return tinti_admin_options()['logo']?get_bloginfo('name'):$text;});
+add_filter('login_headerurl',function($url){return tinti_admin_login_logo_id()?home_url('/'):$url;});
+add_filter('login_headertext',function($text){return tinti_admin_login_logo_id()?get_bloginfo('name'):$text;});
 
 add_action('in_admin_header',function(){
     if(!tinti_admin_options()['modern']) return;
@@ -81,7 +128,7 @@ function tinti_admin_media_field($key,$id){
 }
 add_action('admin_enqueue_scripts',function(){
     $o=tinti_admin_options(); if(!$o['modern']) return;
-    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.2.1',true);
+    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.3.0',true);
     wp_localize_script('tinti-shell','tintiShell',array('logo'=>wp_get_attachment_image_url($o['menu_logo'],'medium')?:'','name'=>get_bloginfo('name'),'home'=>admin_url('index.php')));
 });
 add_action('admin_notices',function(){
@@ -106,7 +153,7 @@ add_action('admin_notices',function(){
             echo '</div>'; if(!$stats['complete']) echo '<p>Valor indisponível: limite de consulta ou moedas diferentes.</p>';
         }else echo '<p>Não foi possível consultar os indicadores agora.</p>';
     }
-    $links=array(array('edit_posts','post-new.php','Novo post','admin-post'),array('edit_pages','post-new.php?post_type=page','Nova página','admin-page'),array('upload_files','upload.php','Biblioteca de mídia','admin-media'),array('edit_products','post-new.php?post_type=product','Novo produto','cart'),array('edit_shop_orders',class_exists('Automattic\WooCommerce\Utilities\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()?'admin.php?page=wc-orders':'edit.php?post_type=shop_order','Pedidos','list-view'),array('manage_options','options-general.php?page=tinti-admin','Personalizar painel','admin-appearance'));
+    $links=array(array('edit_posts','post-new.php','Novo post','admin-post'),array('edit_pages','post-new.php?post_type=page','Nova página','admin-page'),array('upload_files','upload.php','Biblioteca de mídia','admin-media'),array('edit_products','post-new.php?post_type=product','Novo produto','cart'),array('edit_shop_orders',class_exists('Automattic\WooCommerce\Utilities\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()?'admin.php?page=wc-orders':'edit.php?post_type=shop_order','Pedidos','list-view'),array('manage_options','admin.php?page=tinti-admin','Personalizar painel','admin-appearance'));
     echo '<h3>Acesso rápido</h3><div class="tinti-shortcuts">';foreach($links as $link){if(!current_user_can($link[0]) || ($link[0]==='edit_products'&&!post_type_exists('product')))continue;echo '<a href="'.esc_url(admin_url($link[1])).'"><span class="dashicons dashicons-'.esc_attr($link[3]).'" aria-hidden="true"></span>'.esc_html($link[2]).'</a>';}echo '</div></section>';
 });
 
@@ -290,7 +337,7 @@ function tinti_admin_menus_page() {
     ?>
     <div class="wrap tinti-settings tinti-menu-manager">
         <h1>Controle de menus</h1>
-        <p><a class="button button-secondary tinti-back-link" href="<?php echo esc_url(admin_url('options-general.php?page=tinti-admin')); ?>">← Voltar para Tinti Adminify</a></p>
+        <p><a class="button button-secondary tinti-back-link" href="<?php echo esc_url(admin_url('admin.php?page=tinti-admin')); ?>">← Voltar para Tinti Adminify</a></p>
         <p>Escolha o perfil e marque os menus que essa pessoa não deve visualizar na barra lateral.</p>
 
         <section class="tinti-order-panel">
@@ -351,7 +398,7 @@ function tinti_admin_menus_page() {
 
         <div class="tinti-role-tabs">
             <?php foreach ($roles as $role_key => $role_data) : ?>
-                <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('options-general.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
+                <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('admin.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
             <?php endforeach; ?>
         </div>
         <?php if (!$selected_role) : ?>

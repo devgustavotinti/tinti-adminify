@@ -14,20 +14,33 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 1. Atualize o cabeçalho `Version` em `tinti-admin/tinti-admin.php`.
 2. Atualize os identificadores de versão dos arquivos CSS/JS quando necessário.
-3. Gere um ZIP instalável contendo somente a pasta `tinti-admin/` na raiz do arquivo.
-4. Salve o pacote em `dist/tinti-adminify-vX.Y.Z.zip`.
-5. Atualize `update.json` com a nova versão, URL do pacote e changelog.
-6. Envie o código-fonte, o ZIP e o manifesto para a branch `main`.
-7. No WordPress, abra Plugins e clique em **Verificar atualizações** na linha do Tinti Adminify. Depois, clique em **Atualizar agora** quando a nova versão aparecer.
+3. Atualize `update.json` com a nova versão, URL do pacote e changelog.
+4. Envie o código-fonte e o manifesto para a branch `main`.
+5. O GitHub Actions gera o ZIP instalável em `dist/`, com a pasta `tinti-admin/` na raiz.
+6. No WordPress, abra Plugins e clique em **Verificar atualizações** na linha do Tinti Adminify. Depois, clique em **Atualizar agora** quando a nova versão aparecer.
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
+
+## Versão 4.3.0
+- Adiciona seleção entre logo personalizada, logo configurada em Identidade do site e logo padrão do WordPress na tela de login.
+- Permite remover a logo personalizada sem alterar a identidade visual pública do site.
+- Move o Tinti Adminify para um item próprio no menu lateral do painel, com acesso à personalização e ao controle de menus.
+- Mantém redirecionamento dos endereços antigos das configurações para as novas páginas.
+- Mantém as opções e personalizações salvas das versões anteriores.
 
 ## Versão 4.2.1
 - Corrige o estado azul do link com o nome/logo do site no topo do menu lateral.
 
+## Personalização da tela de login
+
+Na página principal do **Tinti Adminify**, a logo da tela de login pode ser:
+- Uma imagem escolhida ou enviada pela biblioteca de mídia.
+- A logo do site definida em **Identidade do site** no WordPress (quando o tema disponibiliza uma logo).
+- A logo padrão do WordPress, usando **Remover logo**. Essa ação não altera a logo pública do site.
+
 ## Recursos de organização do menu lateral
 
-Na tela **Configurações → Controle de menus**, administradores podem:
+Na tela **Tinti Adminify → Controle de menus**, administradores podem:
 
 - Arrastar e soltar os menus principais para reorganizar a barra lateral.
 - Reordenar os submenus de cada seção.
