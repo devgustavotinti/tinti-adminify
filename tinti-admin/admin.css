@@ -110,3 +110,28 @@ body.tinti-modern .button-primary:focus-visible {
     outline-offset: 2px;
     box-shadow: none !important;
 }
+
+
+/* 4.2.1: keep the custom site-brand link in the Tinti palette after click/focus. */
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:visited {
+    background: transparent !important;
+    color: var(--ta-menu-text) !important;
+    box-shadow: none !important;
+}
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:hover,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:focus,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:focus-visible,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:active {
+    background: var(--ta-menu-hover) !important;
+    color: var(--ta-menu-text) !important;
+    box-shadow: none !important;
+    outline: 2px solid var(--tinti-accent) !important;
+    outline-offset: -2px;
+}
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link .dashicons,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:hover .dashicons,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:focus .dashicons,
+body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:active .dashicons {
+    color: var(--tinti-accent) !important;
+}

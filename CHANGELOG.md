@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.1
+- Corrigida a cor azul padrão do WordPress ao clicar, focar ou passar o mouse sobre o nome/logo do site no topo do menu lateral.
+- O link da marca agora usa as cores do tema Tinti: fundo lilás no hover/foco e contorno roxo acessível.
+
+
 ## 4.2.0
 - Adicionada organização por arrastar e soltar dos menus laterais e submenus.
 - Incluídos controles acessíveis para mover itens para cima e para baixo.

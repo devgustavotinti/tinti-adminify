@@ -22,6 +22,9 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
 
+## Versão 4.2.1
+- Corrige o estado azul do link com o nome/logo do site no topo do menu lateral.
+
 ## Recursos de organização do menu lateral
 
 Na tela **Configurações → Controle de menus**, administradores podem:
