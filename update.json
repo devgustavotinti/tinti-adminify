@@ -1,0 +1,8 @@
+{
+  "version": "4.1.0",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.1.0.zip",
+  "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
+  "requires": "6.2",
+  "requires_php": "7.4",
+  "changelog": "4.1.0\n- Adicionada verificação de atualizações por manifesto público no GitHub.\n- Incluído link para verificar atualizações manualmente na lista de plugins.\n- Atualizações são instaladas pelo fluxo nativo do WordPress.\n- Atualizações automáticas desativadas para o Tinti Adminify."
+}
