@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti Adminify
  * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
- * Version: 4.1.0
+ * Version: 4.2.0
  * Author: Tinti Marketing
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -25,14 +25,14 @@ add_action('admin_menu',function(){add_options_page('Tinti Adminify','Tinti Admi
 add_action('admin_enqueue_scripts',function($hook){
     $o=tinti_admin_options();
     if($o['modern']){
-        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.1.0');
+        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.2.0');
         wp_add_inline_style('tinti-admin',':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';}');
         if(sanitize_hex_color($o['menu_bg'])) wp_add_inline_style('tinti-admin','body.tinti-modern{--ta-menu:'.sanitize_hex_color($o['menu_bg']).';}');
     }
     if(in_array($hook,array('settings_page_tinti-admin','settings_page_tinti-admin-menus'),true)){
         wp_enqueue_media(); wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker'),'4.1.0',true);
-        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.1.0');
+        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.2.0',true);
+        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.2.0');
     }
 });
 function tinti_admin_page(){
@@ -61,7 +61,7 @@ function tinti_admin_page(){
 add_action('admin_bar_menu',function($bar){if(is_admin() && tinti_admin_options()['hide_wp']) $bar->remove_node('wp-logo');},999);
 add_action('login_enqueue_scripts',function(){
     $o=tinti_admin_options();
-    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.1.0');
+    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.2.0');
     $css=':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';--tinti-login-bg:'.(sanitize_hex_color($o['login_bg'])?:'#F8F8F8').';}';
     $url=wp_get_attachment_image_url($o['logo'],'large');
     if($url){$css.='body.login h1 a{background-image:url("'.esc_url_raw($url).'");background-size:contain;width:100%;height:'.max(40,min(180,absint($o['logo_height']))).'px;}';}
@@ -81,7 +81,7 @@ function tinti_admin_media_field($key,$id){
 }
 add_action('admin_enqueue_scripts',function(){
     $o=tinti_admin_options(); if(!$o['modern']) return;
-    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.1.0',true);
+    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.2.0',true);
     wp_localize_script('tinti-shell','tintiShell',array('logo'=>wp_get_attachment_image_url($o['menu_logo'],'medium')?:'','name'=>get_bloginfo('name'),'home'=>admin_url('index.php')));
 });
 add_action('admin_notices',function(){
@@ -117,12 +117,113 @@ add_action('admin_notices',function(){
  * replace WordPress capabilities or block every direct URL/AJAX endpoint.
  */
 add_action('admin_init', function(){
+    register_setting('tinti_admin_menu_order_group', 'tinti_admin_menu_order', array(
+        'type' => 'array',
+        'sanitize_callback' => 'tinti_admin_sanitize_menu_order',
+        'default' => array('menus' => array(), 'submenus' => array()),
+    ));
     register_setting('tinti_admin_menus_group', 'tinti_admin_menu_visibility', array(
         'type' => 'array',
         'sanitize_callback' => 'tinti_admin_sanitize_menu_visibility',
         'default' => array(),
     ));
 });
+
+
+/**
+ * Sanitize the global drag-and-drop menu order.
+ * The order applies to every role; role-specific visibility remains independent.
+ */
+function tinti_admin_sanitize_menu_order($value) {
+    if (!is_array($value) || !empty($value['reset'])) {
+        return array('menus' => array(), 'submenus' => array());
+    }
+    $clean = array('menus' => array(), 'submenus' => array());
+    if (!empty($value['menus']) && is_array($value['menus'])) {
+        foreach ($value['menus'] as $slug) {
+            $slug = sanitize_text_field(wp_unslash($slug));
+            if ($slug !== '' && strpos($slug, 'separator') !== 0) $clean['menus'][] = $slug;
+        }
+        $clean['menus'] = array_values(array_unique($clean['menus']));
+    }
+    if (!empty($value['submenus']) && is_array($value['submenus'])) {
+        foreach ($value['submenus'] as $parent => $children) {
+            $parent = sanitize_text_field(wp_unslash($parent));
+            if ($parent === '' || !is_array($children)) continue;
+            foreach ($children as $child) {
+                $child = sanitize_text_field(wp_unslash($child));
+                if ($child !== '') $clean['submenus'][$parent][] = $child;
+            }
+            if (!empty($clean['submenus'][$parent])) {
+                $clean['submenus'][$parent] = array_values(array_unique($clean['submenus'][$parent]));
+            } else {
+                unset($clean['submenus'][$parent]);
+            }
+        }
+    }
+    return $clean;
+}
+
+/**
+ * Order menu/submenu records by saved slugs, retaining newly added plugin entries.
+ */
+function tinti_admin_order_items_by_slug($items, $saved_slugs) {
+    if (!is_array($items) || !is_array($saved_slugs) || !$saved_slugs) return $items;
+    $ordered = array();
+    $used = array();
+    foreach ($saved_slugs as $slug) {
+        foreach ($items as $index => $item) {
+            if (isset($used[$index]) || !is_array($item) || !isset($item[2])) continue;
+            if ((string) $item[2] === (string) $slug) {
+                $ordered[] = $item;
+                $used[$index] = true;
+                break;
+            }
+        }
+    }
+    foreach ($items as $index => $item) {
+        if (!isset($used[$index])) $ordered[] = $item;
+    }
+    return $ordered;
+}
+
+/** Apply the saved top-level order while preserving WordPress separator positions. */
+add_filter('custom_menu_order', '__return_true');
+add_filter('menu_order', function($menu_order) {
+    $saved = get_option('tinti_admin_menu_order', array());
+    $saved_slugs = isset($saved['menus']) && is_array($saved['menus']) ? $saved['menus'] : array();
+    if (!$saved_slugs || !is_array($menu_order)) return $menu_order;
+
+    $current_items = array_values(array_filter($menu_order, function($slug) {
+        return strpos((string) $slug, 'separator') !== 0;
+    }));
+    $ordered_items = array_values(array_filter($saved_slugs, function($slug) use ($current_items) {
+        return in_array($slug, $current_items, true);
+    }));
+    $ordered_items = array_merge($ordered_items, array_values(array_diff($current_items, $ordered_items)));
+
+    $result = array();
+    $position = 0;
+    foreach ($menu_order as $slug) {
+        if (strpos((string) $slug, 'separator') === 0) {
+            $result[] = $slug;
+        } elseif (isset($ordered_items[$position])) {
+            $result[] = $ordered_items[$position++];
+        }
+    }
+    return $result;
+}, 9999);
+
+/** Apply saved submenu order after role-specific hidden submenus have been removed. */
+add_action('admin_menu', function() {
+    global $submenu;
+    $saved = get_option('tinti_admin_menu_order', array());
+    if (empty($saved['submenus']) || !is_array($saved['submenus']) || !is_array($submenu)) return;
+    foreach ($saved['submenus'] as $parent => $slugs) {
+        if (!isset($submenu[$parent]) || !is_array($slugs) || !$slugs) continue;
+        $submenu[$parent] = tinti_admin_order_items_by_slug($submenu[$parent], $slugs);
+    }
+}, 10000);
 
 function tinti_admin_sanitize_menu_visibility($value) {
     $existing = get_option('tinti_admin_menu_visibility', array());
@@ -180,10 +281,74 @@ function tinti_admin_menus_page() {
     $hidden_menus = isset($role_rules['menus']) && is_array($role_rules['menus']) ? $role_rules['menus'] : array();
     $hidden_submenus = isset($role_rules['submenus']) && is_array($role_rules['submenus']) ? $role_rules['submenus'] : array();
     $menu_items = is_array($menu) ? $menu : array();
+    $menu_order_settings = get_option('tinti_admin_menu_order', array());
+    $saved_top_order = isset($menu_order_settings['menus']) && is_array($menu_order_settings['menus']) ? $menu_order_settings['menus'] : array();
+    $saved_sub_order = isset($menu_order_settings['submenus']) && is_array($menu_order_settings['submenus']) ? $menu_order_settings['submenus'] : array();
+    $sortable_menu_items = tinti_admin_order_items_by_slug(array_values(array_filter($menu_items, function($item) {
+        return is_array($item) && !empty($item[2]) && strpos((string) $item[2], 'separator') !== 0;
+    })), $saved_top_order);
     ?>
     <div class="wrap tinti-settings tinti-menu-manager">
         <h1>Controle de menus</h1>
+        <p><a class="button button-secondary tinti-back-link" href="<?php echo esc_url(admin_url('options-general.php?page=tinti-admin')); ?>">← Voltar para Tinti Adminify</a></p>
         <p>Escolha o perfil e marque os menus que essa pessoa não deve visualizar na barra lateral.</p>
+
+        <section class="tinti-order-panel">
+            <h2>Organizar menu lateral</h2>
+            <p>Arraste os itens para definir a ordem do menu. Essa organização será aplicada a todos os perfis; os menus ocultos por perfil continuarão ocultos.</p>
+            <form method="post" action="options.php">
+                <?php settings_fields('tinti_admin_menu_order_group'); ?>
+                <ol class="tinti-sortable-menu-list">
+                    <?php foreach ($sortable_menu_items as $item) :
+                        $slug = (string) $item[2];
+                        $label = tinti_admin_menu_label($item[0] ?? $slug);
+                        if ($label === '') $label = $slug;
+                        $children = isset($submenu[$slug]) && is_array($submenu[$slug]) ? $submenu[$slug] : array();
+                        $children = tinti_admin_order_items_by_slug($children, isset($saved_sub_order[$slug]) && is_array($saved_sub_order[$slug]) ? $saved_sub_order[$slug] : array());
+                    ?>
+                        <li class="tinti-sortable-menu-item">
+                            <div class="tinti-sortable-row">
+                                <button type="button" class="tinti-drag-handle" aria-label="<?php echo esc_attr('Arrastar ' . $label); ?>" title="Arraste para reorganizar">⠿</button>
+                                <span class="tinti-order-label"><?php echo esc_html($label); ?></span>
+                                <span class="tinti-order-actions">
+                                    <button type="button" class="button-link tinti-order-up" aria-label="<?php echo esc_attr('Mover ' . $label . ' para cima'); ?>">↑</button>
+                                    <button type="button" class="button-link tinti-order-down" aria-label="<?php echo esc_attr('Mover ' . $label . ' para baixo'); ?>">↓</button>
+                                </span>
+                                <input type="hidden" name="tinti_admin_menu_order[menus][]" value="<?php echo esc_attr($slug); ?>">
+                            </div>
+                            <?php if ($children) : ?>
+                                <details class="tinti-sortable-submenus">
+                                    <summary>Organizar submenus (<?php echo esc_html(count($children)); ?>)</summary>
+                                    <ol class="tinti-sortable-submenu-list">
+                                        <?php foreach ($children as $child) :
+                                            if (!is_array($child) || !isset($child[2])) continue;
+                                            $child_slug = (string) $child[2];
+                                            $child_label = tinti_admin_menu_label($child[0] ?? $child_slug);
+                                            if ($child_label === '') $child_label = $child_slug;
+                                        ?>
+                                            <li class="tinti-sortable-submenu-item">
+                                                <span class="tinti-drag-handle" aria-hidden="true">⠿</span>
+                                                <span class="tinti-order-label"><?php echo esc_html($child_label); ?></span>
+                                                <span class="tinti-order-actions">
+                                                    <button type="button" class="button-link tinti-order-up" aria-label="<?php echo esc_attr('Mover ' . $child_label . ' para cima'); ?>">↑</button>
+                                                    <button type="button" class="button-link tinti-order-down" aria-label="<?php echo esc_attr('Mover ' . $child_label . ' para baixo'); ?>">↓</button>
+                                                </span>
+                                                <input type="hidden" name="tinti_admin_menu_order[submenus][<?php echo esc_attr($slug); ?>][]" value="<?php echo esc_attr($child_slug); ?>">
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ol>
+                                </details>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+                <p class="tinti-order-footer">
+                    <button type="submit" class="button button-primary">Salvar organização</button>
+                    <button type="submit" class="button button-secondary" name="tinti_admin_menu_order[reset]" value="1">Restaurar ordem original</button>
+                </p>
+            </form>
+        </section>
+
         <div class="tinti-role-tabs">
             <?php foreach ($roles as $role_key => $role_data) : ?>
                 <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('options-general.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>

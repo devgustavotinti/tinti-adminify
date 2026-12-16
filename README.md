@@ -1,6 +1,6 @@
 # Tinti Adminify
 
-Plugin WordPress da Tinti Marketing para personalização do painel administrativo, tela de login e controle visual de menus por perfil.
+Plugin WordPress da Tinti Marketing para personalização do painel administrativo, tela de login, organização do menu lateral e controle visual de menus por perfil.
 
 ## Repositório oficial
 
@@ -21,6 +21,17 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 7. No WordPress, abra Plugins e clique em **Verificar atualizações** na linha do Tinti Adminify. Depois, clique em **Atualizar agora** quando a nova versão aparecer.
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
+
+## Recursos de organização do menu lateral
+
+Na tela **Configurações → Controle de menus**, administradores podem:
+
+- Arrastar e soltar os menus principais para reorganizar a barra lateral.
+- Reordenar os submenus de cada seção.
+- Usar os controles de subir/descer como alternativa ao arraste.
+- Salvar a ordem global, aplicada a todos os perfis.
+- Restaurar a ordem original do WordPress.
+- Continuar ocultando menus e submenus individualmente por perfil. A ordem global não substitui as regras de visibilidade.
 
 ## Estrutura
 

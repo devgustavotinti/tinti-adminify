@@ -40,3 +40,73 @@ body.tinti-sidebar-dark{--ta-menu:#12151B;--ta-menu-text:#f8f8f8;--ta-menu-hover
 .tinti-modern #adminmenu .tinti-brand{margin:4px 12px 20px;padding:8px 2px;border-bottom:1px solid #8883}.tinti-brand-link{display:flex!important;align-items:center;gap:8px;min-height:42px;font-weight:650;overflow:hidden}.tinti-brand-link img{display:block;max-width:100%;max-height:60px;object-fit:contain}.tinti-modern.folded #adminmenu .tinti-brand{margin:4px;padding:2px}.tinti-modern.folded .tinti-brand-link span:not(.dashicons){display:none}.tinti-modern.folded .tinti-brand-link img{max-height:28px}
 .tinti-overview{margin:20px 20px 20px 0}.tinti-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(110deg,#fff,#f3e9fc);border:1px solid var(--ta-line);padding:24px;border-radius:16px}.tinti-hero h2{font-size:22px;margin:0 0 8px}.tinti-hero p{margin:0;color:var(--ta-muted)}.tinti-period{color:var(--ta-muted);margin:16px 0 8px}.tinti-metrics,.tinti-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.tinti-metrics>div,.tinti-shortcuts>a{background:white;border:1px solid var(--ta-line);border-radius:12px;padding:18px;box-shadow:0 3px 12px #20243a07}.tinti-metrics span{display:block;color:var(--ta-muted)}.tinti-metrics strong{display:block;font-size:24px;line-height:1.3;margin-top:10px}.tinti-metrics strong span{display:inline;color:inherit}.tinti-shortcuts>a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--ta-ink);font-weight:600}.tinti-shortcuts>a:hover{border-color:var(--tinti-accent)}.tinti-shortcuts .dashicons{color:var(--tinti-accent)}
 @media(max-width:782px){.tinti-overview{margin-right:10px}.tinti-hero{padding:16px;flex-wrap:wrap}.tinti-metrics,.tinti-shortcuts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+
+/* Tinti Adminify 4.2.0: consistent purple hover/focus states, scoped to the modern admin. */
+body.tinti-modern #adminmenu {
+    --editor-one-flyout-menu-text-hover: var(--ta-menu-text);
+    --editor-one-flyout-menu-background-hover: var(--ta-menu-hover);
+    --editor-one-flyout-menu-icon-hover: var(--tinti-accent);
+}
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:hover,
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus,
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu).opensub > a.menu-top {
+    background: var(--ta-menu-hover) !important;
+    color: var(--ta-menu-text) !important;
+}
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:hover .wp-menu-image:before,
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus .wp-menu-image:before {
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.current > a.menu-top,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu,
+body.tinti-modern #adminmenu li.current > a.menu-top:hover,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu:hover {
+    background: var(--tinti-accent) !important;
+    color: #fff !important;
+}
+body.tinti-modern #adminmenu li.current > a.menu-top .wp-menu-image:before,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image:before {
+    color: #fff !important;
+}
+body.tinti-modern #adminmenu .wp-submenu a:hover,
+body.tinti-modern #adminmenu .wp-submenu a:focus,
+body.tinti-modern #adminmenu .wp-submenu a:focus-visible {
+    background: var(--ta-menu-hover) !important;
+    color: var(--ta-menu-text) !important;
+}
+body.tinti-modern #adminmenu .wp-submenu li.current > a,
+body.tinti-modern #adminmenu .wp-submenu li.current > a:hover {
+    background: var(--tinti-accent) !important;
+    color: #fff !important;
+}
+body.tinti-modern #adminmenu a:focus-visible,
+body.tinti-modern #collapse-button:focus-visible {
+    outline: 2px solid var(--tinti-accent) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+body.tinti-modern .button:not(.button-primary):hover,
+body.tinti-modern .button:not(.button-primary):focus,
+body.tinti-modern .button-secondary:hover,
+body.tinti-modern .button-secondary:focus {
+    background: var(--ta-menu-hover) !important;
+    border-color: var(--tinti-accent) !important;
+    color: var(--ta-ink) !important;
+}
+body.tinti-modern .button-primary:hover,
+body.tinti-modern .button-primary:active {
+    background: var(--ta-menu-hover) !important;
+    border-color: var(--tinti-accent) !important;
+    color: var(--ta-ink) !important;
+    filter: none !important;
+}
+body.tinti-modern .button-primary:focus,
+body.tinti-modern .button-primary:focus-visible {
+    background: var(--ta-menu-hover) !important;
+    border-color: var(--tinti-accent) !important;
+    color: var(--ta-ink) !important;
+    filter: none !important;
+    outline: 2px solid var(--tinti-accent) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
