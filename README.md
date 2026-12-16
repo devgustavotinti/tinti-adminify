@@ -14,11 +14,10 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 1. Atualize o cabeçalho `Version` em `tinti-admin/tinti-admin.php`.
 2. Atualize os identificadores de versão dos arquivos CSS/JS quando necessário.
-3. Gere um ZIP instalável contendo somente a pasta `tinti-admin/` na raiz do arquivo.
-4. Salve o pacote em `dist/tinti-adminify-vX.Y.Z.zip`.
-5. Atualize `update.json` com a nova versão, URL do pacote e changelog.
-6. Envie o código-fonte, o ZIP e o manifesto para a branch `main`.
-7. No WordPress, abra Plugins e clique em **Verificar atualizações** na linha do Tinti Adminify. Depois, clique em **Atualizar agora** quando a nova versão aparecer.
+3. Atualize `update.json` com a nova versão, URL do pacote e changelog.
+4. Envie o código-fonte e o manifesto para a branch `main`.
+5. O GitHub Actions gera automaticamente um ZIP instalável em `dist/`, contendo a pasta `tinti-admin/` na raiz.
+6. No WordPress, abra Plugins e clique em **Verificar atualizações** na linha do Tinti Adminify. Depois, clique em **Atualizar agora** quando a nova versão aparecer.
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
 
