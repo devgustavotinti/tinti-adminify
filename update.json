@@ -1,8 +1,8 @@
 {
-  "version": "4.4.0",
-  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.4.0.zip",
+  "version": "4.5.0",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.5.0.zip",
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.4.0\n- Logo do menu lateral pode acompanhar a identidade do site.\n- Rodapé com crédito Tinti Marketing e WhatsApp de suporte configurável."
+  "changelog": "4.5.0\n- Controle de menus com duas seções independentes, cada uma em duas colunas responsivas.\n- Corrigido carregamento do CSS e JavaScript das configurações.\n- Melhor espaçamento e interruptores de visibilidade."
 }
