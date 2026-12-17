@@ -1,5 +1,5 @@
 jQuery(function($){
-  $('.tinti-color').wpColorPicker();
+  if ($.fn.wpColorPicker) $('.tinti-color').wpColorPicker();
   let frame;
   $('#tinti-choose-logo').on('click',function(){
     if(!frame){
@@ -50,7 +50,6 @@ jQuery(function($){
     menuLists.sortable({
       items: '> .tinti-sortable-menu-item',
       handle: '.tinti-sortable-row .tinti-drag-handle',
-      axis: 'y',
       tolerance: 'pointer',
       placeholder: 'tinti-sortable-placeholder',
       forcePlaceholderSize: true,
@@ -80,3 +79,5 @@ jQuery(function($){
     if (next.length) item.insertAfter(next);
   });
 });
+
+jQuery(function($){$('.tinti-menu-manager').on('change','.tinti-hide-control input',function(){$(this).closest('.tinti-menu-item').attr('data-hidden',this.checked?'1':'0');});});

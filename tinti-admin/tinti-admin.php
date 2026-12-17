@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti Adminify
  * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
- * Version: 4.4.0
+ * Version: 4.5.0
  * Author: Tinti Marketing
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -35,8 +35,10 @@ add_action('admin_init', function(){
 });
 add_filter('admin_body_class',function($classes){$o=tinti_admin_options();return $classes.($o['modern']?' tinti-modern tinti-sidebar-'.(in_array($o['sidebar'],array('light','dark','purple'),true)?$o['sidebar']:'light'):'');});
 add_action('admin_menu',function(){
-    add_menu_page('Tinti Adminify','Tinti Adminify','manage_options','tinti-admin','tinti_admin_page','dashicons-admin-customizer',58);
-    add_submenu_page('tinti-admin','Controle de menus','Controle de menus','manage_options','tinti-admin-menus','tinti_admin_menus_page');
+    global $tinti_admin_page_hooks;
+    $tinti_admin_page_hooks=array();
+    $tinti_admin_page_hooks[]=add_menu_page('Tinti Adminify','Tinti Adminify','manage_options','tinti-admin','tinti_admin_page','dashicons-admin-customizer',58);
+    $tinti_admin_page_hooks[]=add_submenu_page('tinti-admin','Controle de menus','Controle de menus','manage_options','tinti-admin-menus','tinti_admin_menus_page');
 });
 add_action('admin_init',function(){
     global $pagenow;
@@ -56,10 +58,11 @@ add_action('admin_enqueue_scripts',function($hook){
         wp_add_inline_style('tinti-admin',':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';}');
         if(sanitize_hex_color($o['menu_bg'])) wp_add_inline_style('tinti-admin','body.tinti-modern{--ta-menu:'.sanitize_hex_color($o['menu_bg']).';}');
     }
-    if(in_array($hook,array('toplevel_page_tinti-admin','tinti-admin_page_tinti-admin-menus'),true)){
+    global $tinti_admin_page_hooks;
+    if(in_array($hook,(array)$tinti_admin_page_hooks,true) && current_user_can('manage_options')){
         wp_enqueue_media(); wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.4.0',true);
-        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.4.0');
+        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.5.0',true);
+        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.5.0');
     }
 });
 function tinti_admin_page(){
@@ -359,10 +362,15 @@ function tinti_admin_menus_page() {
     <div class="wrap tinti-settings tinti-menu-manager">
         <h1>Controle de menus</h1>
         <p><a class="button button-secondary tinti-back-link" href="<?php echo esc_url(admin_url('admin.php?page=tinti-admin')); ?>">← Voltar para Tinti Adminify</a></p>
-        <p>Escolha o perfil e marque os menus que essa pessoa não deve visualizar na barra lateral.</p>
+        <p>Organize o menu global e escolha quais itens cada perfil pode visualizar na barra lateral.</p>
 
+        <div class="tinti-role-tabs">
+            <?php foreach ($roles as $role_key => $role_data) : ?>
+                <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('admin.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
+            <?php endforeach; ?>
+        </div>
         <section class="tinti-order-panel">
-            <h2>Organizar menu lateral</h2>
+            <h2><span class="dashicons dashicons-sort" aria-hidden="true"></span> Organizar menu lateral</h2>
             <p>Arraste os itens para definir a ordem do menu. Essa organização será aplicada a todos os perfis; os menus ocultos por perfil continuarão ocultos.</p>
             <form method="post" action="options.php">
                 <?php settings_fields('tinti_admin_menu_order_group'); ?>
@@ -377,7 +385,7 @@ function tinti_admin_menus_page() {
                         <li class="tinti-sortable-menu-item">
                             <div class="tinti-sortable-row">
                                 <button type="button" class="tinti-drag-handle" aria-label="<?php echo esc_attr('Arrastar ' . $label); ?>" title="Arraste para reorganizar">⠿</button>
-                                <span class="tinti-order-label"><?php echo esc_html($label); ?></span>
+                                <span class="tinti-order-number" aria-hidden="true"></span><span class="tinti-order-label"><?php echo esc_html($label); ?></span>
                                 <span class="tinti-order-actions">
                                     <button type="button" class="button-link tinti-order-up" aria-label="<?php echo esc_attr('Mover ' . $label . ' para cima'); ?>">↑</button>
                                     <button type="button" class="button-link tinti-order-down" aria-label="<?php echo esc_attr('Mover ' . $label . ' para baixo'); ?>">↓</button>
@@ -386,7 +394,7 @@ function tinti_admin_menus_page() {
                             </div>
                             <?php if ($children) : ?>
                                 <details class="tinti-sortable-submenus">
-                                    <summary>Organizar submenus (<?php echo esc_html(count($children)); ?>)</summary>
+                                    <summary><?php echo esc_html(count($children)); ?> submenus</summary>
                                     <ol class="tinti-sortable-submenu-list">
                                         <?php foreach ($children as $child) :
                                             if (!is_array($child) || !isset($child[2])) continue;
@@ -417,11 +425,9 @@ function tinti_admin_menus_page() {
             </form>
         </section>
 
-        <div class="tinti-role-tabs">
-            <?php foreach ($roles as $role_key => $role_data) : ?>
-                <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('admin.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
-            <?php endforeach; ?>
-        </div>
+        <section class="tinti-visibility-panel">
+        <h2><span class="dashicons dashicons-visibility" aria-hidden="true"></span> Ocultar menus por perfil</h2>
+        <p>Perfil selecionado: <strong><?php echo esc_html($selected_role && isset($roles[$selected_role]) ? translate_user_role($roles[$selected_role]['name']) : ''); ?></strong></p>
         <?php if (!$selected_role) : ?>
             <div class="notice notice-warning"><p>Não há perfis editáveis além de Administrador. Crie ou atribua outro perfil para configurar o menu da cliente.</p></div>
         <?php else : ?>
@@ -431,7 +437,7 @@ function tinti_admin_menus_page() {
                 <input type="hidden" name="tinti_admin_menu_visibility[<?php echo esc_attr($selected_role); ?>][submenus]" value="">
                 <div class="tinti-menu-help"><strong>Como funciona:</strong> marque um menu principal para ocultar ele inteiro, incluindo seus submenus. Abra “Submenus” para ocultar apenas opções específicas.</div>
                 <div class="tinti-menu-list">
-                <?php foreach ($menu_items as $item) :
+                <?php foreach ($sortable_menu_items as $item) :
                     if (!is_array($item) || empty($item[2]) || strpos((string)$item[2], 'separator') === 0) continue;
                     $parent_slug = (string) $item[2];
                     $parent_label = tinti_admin_menu_label($item[0] ?? $parent_slug);
@@ -465,6 +471,7 @@ function tinti_admin_menus_page() {
                 <?php submit_button('Salvar menus deste perfil'); ?>
             </form>
         <?php endif; ?>
+        </section>
         <p class="description">Importante: esta ferramenta organiza o que aparece no menu lateral. Ela não substitui as permissões do WordPress nem bloqueia, sozinha, o acesso por URL direta. Para restringir ações e páginas de verdade, ajuste também a função/permissões do usuário.</p>
     </div>
     <?php

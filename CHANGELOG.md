@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.0
+- Controle de menus com dois blocos independentes, cada um em duas colunas responsivas.
+- Corrigido carregamento de CSS e JavaScript pela identificação real das páginas administrativas.
+- Controles de visibilidade em formato de interruptor e melhor espaçamento.
+- Mantidas as regras de visibilidade e ordem existentes.
+
 ## 4.4.0
 - Logo do menu lateral pode acompanhar a identidade do site.
 - Rodapé administrativo com crédito Tinti Marketing e contato WhatsApp configurável, incluindo endereço do site na mensagem.
