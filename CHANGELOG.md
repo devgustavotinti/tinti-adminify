@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.6.0 (desenvolvimento)
+- Criação de perfis de venda com permissões limitadas, criação de contas e alternância delegada via User Switching.
+- Alternância desativada por padrão; requer HTTPS e WordPress 6.4 ou superior.
+- Histórico local limitado a 300 eventos. Não publicado para atualização.
+
 ## 4.5.0
 - Controle de menus com dois blocos independentes, cada um em duas colunas responsivas.
 - Corrigido carregamento de CSS e JavaScript pela identificação real das páginas administrativas.
