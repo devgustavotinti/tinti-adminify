@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti Adminify
  * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
- * Version: 4.5.0
+ * Version: 4.6.0
  * Author: Tinti Marketing
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -501,3 +501,5 @@ add_action('admin_menu', function() {
 
 // GitHub public-release updater. Manual updates only.
 require_once __DIR__ . '/updater.php';
+
+require_once __DIR__.'/user-management.php';
