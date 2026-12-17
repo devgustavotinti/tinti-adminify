@@ -21,6 +21,10 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
 
+## Versão 4.4.0
+- Logo do menu lateral pode acompanhar a identidade do site.
+- Rodapé administrativo com crédito Tinti Marketing e contato WhatsApp configurável, incluindo endereço do site na mensagem.
+
 ## Versão 4.3.0
 - Adiciona seleção entre logo personalizada, logo configurada em Identidade do site e logo padrão do WordPress na tela de login.
 - Permite remover a logo personalizada sem alterar a identidade visual pública do site.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.0
+- Logo do menu lateral pode acompanhar a identidade do site.
+- Rodapé administrativo com crédito Tinti Marketing e contato WhatsApp configurável, incluindo endereço do site na mensagem.
+
 ## 4.3.0
 - Adicionada escolha entre logo personalizada, logo do site (Identidade do site) e logo padrão do WordPress na tela de login.
 - O botão de remover restaura a logo nativa do WordPress sem alterar a identidade do site.
