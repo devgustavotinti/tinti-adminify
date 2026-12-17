@@ -1,8 +1,8 @@
 {
-  "version": "4.3.0",
-  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.3.0.zip",
+  "version": "4.4.0",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.4.0.zip",
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.3.0\n- Escolha entre logo personalizada, logo do site em Identidade do site e logo padrão do WordPress.\n- Remover a logo restaura a logo nativa sem alterar a identidade do site.\n- Tinti Adminify ganha item próprio no menu lateral, fora de Configurações.\n- Controle de menus passa a ser submenu do Tinti Adminify.\n- Endereços antigos são redirecionados para as novas páginas."
+  "changelog": "4.4.0\n- Logo do menu lateral pode acompanhar a identidade do site.\n- Rodapé com crédito Tinti Marketing e WhatsApp de suporte configurável."
 }
