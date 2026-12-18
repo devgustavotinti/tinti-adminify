@@ -41,3 +41,11 @@ jobs:
           fi
           git commit -m "Build Tinti Adminify plugin package"
           git push
+
+      - name: Upload installable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinti-adminify-installable
+          path: dist/tinti-adminify-v*.zip
+          if-no-files-found: error
+          retention-days: 30
