@@ -1,5 +1,11 @@
 # Tinti Adminify
 
+## Download rápido
+
+**[Baixar Tinti Adminify — ZIP instalável](https://github.com/devgustavotinti/tinti-adminify/raw/refs/heads/main/Tinti-Adminify.zip)**
+
+O arquivo `Tinti-Adminify.zip` fica na raiz do repositório e contém a versão compilada mais recente disponível no momento da publicação.
+
 Plugin WordPress da Tinti Marketing para personalização do painel administrativo, tela de login, organização do menu lateral e controle visual de menus por perfil.
 
 ## Repositório oficial
