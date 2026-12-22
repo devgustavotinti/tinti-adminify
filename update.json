@@ -4,5 +4,5 @@
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.5.2\\n- Corrige a cor e a opacidade dos ícones do menu lateral, incluindo Dashicons, SVGs, imagens e ícones de plugins.\\n- Mantém hover roxo e destaque do item selecionado conforme o tema da barra lateral."
-}\n
+  "changelog": "4.5.2\n- Corrige a cor e a opacidade dos ícones do menu lateral, incluindo Dashicons, SVGs, imagens e ícones de plugins.\n- Mantém hover roxo e destaque do item selecionado conforme o tema da barra lateral."
+}
