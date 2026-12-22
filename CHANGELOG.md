@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## 4.5.2\n- Corrige a cor e a opacidade dos ícones do menu lateral, incluindo Dashicons, SVGs, imagens e ícones de plugins.\n- Mantém hover roxo e destaque do item selecionado conforme o tema da barra lateral.\n
 
 ## 4.5.1
 - Ícones padrão do menu lateral em cinza escuro (#625B6B), com hover roxo e item selecionado em lilás suave.
