@@ -27,7 +27,11 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
 
-## Versão 4.5.2\n- Corrige a cor e a opacidade dos ícones do menu lateral em formatos nativos e de plugins.\n- Mantém os estados de hover e seleção na identidade visual Tinti.\n\n## Versão 4.5.1
+## Versão 4.5.2
+- Corrige a cor e a opacidade dos ícones do menu lateral em formatos nativos e de plugins.
+- Mantém os estados de hover e seleção na identidade visual Tinti.
+
+## Versão 4.5.1
 - Ícones padrão do menu lateral em cinza escuro (#625B6B), com hover roxo e item selecionado em lilás suave.
 - Atualização dos identificadores de versão dos arquivos para evitar CSS antigo em cache.
 
