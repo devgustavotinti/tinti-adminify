@@ -182,3 +182,85 @@ body.tinti-sidebar-purple #adminmenu li.current > a.menu-top .wp-menu-image:befo
 body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image:before {
     color: #fff !important;
 }
+
+
+/* 4.5.2: normalize WordPress and third-party menu icon formats. */
+body.tinti-modern #adminmenu .wp-menu-image {
+    opacity: 1 !important;
+    filter: grayscale(1) brightness(.62) !important;
+}
+body.tinti-modern #adminmenu .wp-menu-image:before,
+body.tinti-modern #adminmenu .wp-menu-image .dashicons,
+body.tinti-modern #adminmenu .wp-menu-image svg,
+body.tinti-modern #adminmenu .wp-menu-image img,
+body.tinti-modern #adminmenu .wp-menu-image i {
+    opacity: 1 !important;
+}
+body.tinti-modern #adminmenu .wp-menu-image:before,
+body.tinti-modern #adminmenu .wp-menu-image .dashicons {
+    color: #625B6B !important;
+}
+body.tinti-modern #adminmenu .wp-menu-image svg {
+    color: #625B6B !important;
+}
+body.tinti-modern #adminmenu .wp-menu-image img {
+    filter: grayscale(1) brightness(.62) !important;
+}
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image,
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image {
+    filter: none !important;
+}
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image:before,
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image .dashicons,
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image:before,
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image .dashicons {
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image svg,
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image svg {
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image img,
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image img {
+    filter: brightness(0) saturate(100%) invert(16%) sepia(87%) saturate(3852%) hue-rotate(275deg) brightness(92%) contrast(96%) !important;
+}
+body.tinti-modern #adminmenu li.current > a .wp-menu-image,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image {
+    filter: none !important;
+}
+body.tinti-modern #adminmenu li.current > a .wp-menu-image:before,
+body.tinti-modern #adminmenu li.current > a .wp-menu-image .dashicons,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image:before,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image .dashicons {
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.current > a .wp-menu-image svg,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg {
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.current > a .wp-menu-image img,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image img {
+    filter: brightness(0) saturate(100%) invert(16%) sepia(87%) saturate(3852%) hue-rotate(275deg) brightness(92%) contrast(96%) !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image,
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image {
+    filter: none !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image:before,
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image .dashicons,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image:before,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image .dashicons,
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image:before,
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image .dashicons,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image:before,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image .dashicons {
+    color: #fff !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image img,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image img,
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image img,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image img {
+    filter: brightness(0) invert(1) !important;
+}
