@@ -1,8 +1,8 @@
 {
-  "version": "4.5.0",
-  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.5.0.zip",
+  "version": "4.5.1",
+  "download_url": "https://raw.githubusercontent.com/devgustavotinti/tinti-adminify/main/dist/tinti-adminify-v4.5.1.zip",
   "details_url": "https://github.com/devgustavotinti/tinti-adminify/blob/main/CHANGELOG.md",
   "requires": "6.2",
   "requires_php": "7.4",
-  "changelog": "4.5.0\n- Controle de menus com duas seções independentes, cada uma em duas colunas responsivas.\n- Corrigido carregamento do CSS e JavaScript das configurações.\n- Melhor espaçamento e interruptores de visibilidade."
+  "changelog": "4.5.1\n- Ícones padrão do menu lateral em cinza escuro (#625B6B), hover roxo e item selecionado em lilás suave.\n- Atualizados identificadores de versão dos arquivos para renovar o cache."
 }
