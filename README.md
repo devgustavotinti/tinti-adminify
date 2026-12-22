@@ -27,6 +27,10 @@ O repositório é público. O plugin consulta o manifesto JSON e apresenta atual
 
 O manifesto é armazenado em cache por seis horas. O link **Verificar atualizações** força uma nova consulta.
 
+## Versão 4.5.1
+- Ícones padrão do menu lateral em cinza escuro (#625B6B), com hover roxo e item selecionado em lilás suave.
+- Atualização dos identificadores de versão dos arquivos para evitar CSS antigo em cache.
+
 ## Versão 4.4.0
 - Logo do menu lateral pode acompanhar a identidade do site.
 - Rodapé administrativo com crédito Tinti Marketing e contato WhatsApp configurável, incluindo endereço do site na mensagem.
