@@ -1,5 +1,9 @@
 name: Build Tinti Adminify plugin ZIP
 
+concurrency:
+  group: tinti-adminify-package
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   push:
@@ -27,6 +31,7 @@ jobs:
           test -n "$VERSION"
           mkdir -p dist
           zip -qr "dist/tinti-adminify-v${VERSION}.zip" tinti-admin
+          cp "dist/tinti-adminify-v${VERSION}.zip" "Tinti-Adminify.zip"
 
       - name: Commit plugin package
         shell: bash
@@ -34,7 +39,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/
+          git add dist/ Tinti-Adminify.zip
           if git diff --cached --quiet; then
             echo "No package changes to commit."
             exit 0

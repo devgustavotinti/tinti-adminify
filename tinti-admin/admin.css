@@ -203,9 +203,6 @@ body.tinti-modern #adminmenu .wp-menu-image .dashicons {
 body.tinti-modern #adminmenu .wp-menu-image svg {
     color: #625B6B !important;
 }
-body.tinti-modern #adminmenu .wp-menu-image img {
-    filter: grayscale(1) brightness(.62) !important;
-}
 body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image,
 body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image {
     filter: none !important;
@@ -263,4 +260,31 @@ body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image 
 body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image img,
 body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image img {
     filter: brightness(0) invert(1) !important;
+}
+
+
+/* 4.5.2 refinement: preserve the same contrast across icon markup types. */
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-modern #adminmenu li.current > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [fill]:not([fill="none"]) {
+    fill: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.menu-top:hover > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-modern #adminmenu li.menu-top:focus-within > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-modern #adminmenu li.current > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [stroke]:not([stroke="none"]) {
+    stroke: var(--tinti-accent) !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image svg [fill]:not([fill="none"]),
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [fill]:not([fill="none"]) {
+    fill: #fff !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-sidebar-purple #adminmenu li.current > a .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a .wp-menu-image svg [stroke]:not([stroke="none"]) {
+    stroke: #fff !important;
 }
