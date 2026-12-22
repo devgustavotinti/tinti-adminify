@@ -135,3 +135,50 @@ body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:focus .dashicon
 body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:active .dashicons {
     color: var(--tinti-accent) !important;
 }
+
+
+/* 4.5.1: readable default menu icons with Tinti purple interaction states. */
+body.tinti-modern #adminmenu .wp-menu-image:before,
+body.tinti-modern #adminmenu .wp-menu-image .dashicons {
+    color: #625B6B !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:hover .wp-menu-image:before,
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus .wp-menu-image:before,
+body.tinti-modern #adminmenu li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus-visible .wp-menu-image:before {
+    color: var(--tinti-accent) !important;
+    opacity: 1 !important;
+}
+body.tinti-modern #adminmenu li.current > a.menu-top,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu,
+body.tinti-modern #adminmenu li.current > a.menu-top:hover,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu:hover {
+    background: #F3E8FA !important;
+    color: var(--tinti-accent) !important;
+}
+body.tinti-modern #adminmenu li.current > a.menu-top .wp-menu-image:before,
+body.tinti-modern #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image:before {
+    color: var(--tinti-accent) !important;
+    opacity: 1 !important;
+}
+body.tinti-modern #adminmenu .wp-submenu li.current > a,
+body.tinti-modern #adminmenu .wp-submenu li.current > a:hover {
+    background: #F3E8FA !important;
+    color: var(--tinti-accent) !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a.menu-top,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu,
+body.tinti-sidebar-dark #adminmenu .wp-submenu li.current > a,
+body.tinti-sidebar-purple #adminmenu li.current > a.menu-top,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu,
+body.tinti-sidebar-purple #adminmenu .wp-submenu li.current > a {
+    background: var(--ta-menu-hover) !important;
+    color: #fff !important;
+}
+body.tinti-sidebar-dark #adminmenu li.current > a.menu-top .wp-menu-image:before,
+body.tinti-sidebar-dark #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image:before,
+body.tinti-sidebar-purple #adminmenu li.current > a.menu-top .wp-menu-image:before,
+body.tinti-sidebar-purple #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image:before {
+    color: #fff !important;
+}
