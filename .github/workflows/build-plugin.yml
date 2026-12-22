@@ -20,13 +20,16 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Build installable plugin ZIP
         shell: bash
         run: |
           set -euo pipefail
+          php -l tinti-admin/tinti-admin.php
           VERSION="$(sed -n 's/^ \* Version: //p' tinti-admin/tinti-admin.php | head -n 1 | tr -d '\r')"
           test -n "$VERSION"
           mkdir -p dist
