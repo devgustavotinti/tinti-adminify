@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.3
+- Adiciona personalização opcional dos nomes de menus e submenus, mantendo os nomes originais por padrão.
+- As alterações são globais e preservam slugs, permissões e URLs.
+- Aumenta o contraste dos ícones da barra administrativa superior.
+
+
 ## 4.5.2
 - Corrige a cor e a opacidade dos ícones do menu lateral, incluindo Dashicons, SVGs, imagens e ícones de plugins.
 - Mantém hover roxo e destaque do item selecionado conforme o tema da barra lateral.
