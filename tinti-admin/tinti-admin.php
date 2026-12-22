@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti Adminify
  * Description: Moderniza o painel administrativo e personaliza a tela de login do WordPress.
- * Version: 4.5.2
+ * Version: 4.5.3
  * Author: Tinti Marketing
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -54,15 +54,15 @@ add_action('admin_init',function(){
 add_action('admin_enqueue_scripts',function($hook){
     $o=tinti_admin_options();
     if($o['modern']){
-        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.5.2');
+        wp_enqueue_style('tinti-admin',plugins_url('admin.css',__FILE__),array(),'4.5.3');
         wp_add_inline_style('tinti-admin',':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';}');
         if(sanitize_hex_color($o['menu_bg'])) wp_add_inline_style('tinti-admin','body.tinti-modern{--ta-menu:'.sanitize_hex_color($o['menu_bg']).';}');
     }
     global $tinti_admin_page_hooks;
     if(in_array($hook,(array)$tinti_admin_page_hooks,true) && current_user_can('manage_options')){
         wp_enqueue_media(); wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.5.2',true);
-        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.5.2');
+        wp_enqueue_script('tinti-admin-settings',plugins_url('settings.js',__FILE__),array('jquery','wp-color-picker','jquery-ui-sortable'),'4.5.3',true);
+        wp_enqueue_style('tinti-admin-settings',plugins_url('settings.css',__FILE__),array(),'4.5.3');
     }
 });
 function tinti_admin_page(){
@@ -111,7 +111,7 @@ function tinti_admin_page(){
 add_action('admin_bar_menu',function($bar){if(is_admin() && tinti_admin_options()['hide_wp']) $bar->remove_node('wp-logo');},999);
 add_action('login_enqueue_scripts',function(){
     $o=tinti_admin_options();
-    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.5.2');
+    wp_enqueue_style('tinti-login',plugins_url('login.css',__FILE__),array(),'4.5.3');
     $css=':root{--tinti-accent:'.(sanitize_hex_color($o['primary'])?:'#9206E5').';--tinti-login-bg:'.(sanitize_hex_color($o['login_bg'])?:'#F8F8F8').';}';
     $logo_id=tinti_admin_login_logo_id();
     $url=$logo_id?wp_get_attachment_image_url($logo_id,'large'):'';
@@ -152,7 +152,7 @@ add_filter('admin_footer_text',function($text){
 },99);
 add_action('admin_enqueue_scripts',function(){
     $o=tinti_admin_options(); if(!$o['modern']) return;
-    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.5.2',true);
+    wp_enqueue_script('tinti-shell',plugins_url('shell.js',__FILE__),array('jquery'),'4.5.3',true);
     wp_localize_script('tinti-shell','tintiShell',array('logo'=>wp_get_attachment_image_url(tinti_admin_sidebar_logo_id(),'medium')?:'','name'=>get_bloginfo('name'),'home'=>admin_url('index.php')));
 });
 add_action('admin_notices',function(){
@@ -197,6 +197,11 @@ add_action('admin_init', function(){
         'type' => 'array',
         'sanitize_callback' => 'tinti_admin_sanitize_menu_visibility',
         'default' => array(),
+    ));
+    register_setting('tinti_admin_menu_labels_group', 'tinti_admin_menu_labels', array(
+        'type' => 'array',
+        'sanitize_callback' => 'tinti_admin_sanitize_menu_labels',
+        'default' => array('menus' => array(), 'submenus' => array()),
     ));
 });
 
@@ -337,6 +342,82 @@ function tinti_admin_menu_label($raw) {
     return trim(html_entity_decode($label, ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8'));
 }
 
+
+/** Sanitize optional global menu and submenu display names. Blank values keep WordPress defaults. */
+function tinti_admin_sanitize_menu_labels($value) {
+    $clean = array('menus' => array(), 'submenus' => array());
+    if (!is_array($value)) return $clean;
+    if (!empty($value['menus']) && is_array($value['menus'])) {
+        foreach ($value['menus'] as $slug => $label) {
+            $slug = sanitize_text_field(wp_unslash((string) $slug));
+            $label = sanitize_text_field(wp_unslash((string) $label));
+            if ($slug !== '' && $label !== '') $clean['menus'][$slug] = $label;
+        }
+    }
+    if (!empty($value['submenus']) && is_array($value['submenus'])) {
+        foreach ($value['submenus'] as $parent => $children) {
+            $parent = sanitize_text_field(wp_unslash((string) $parent));
+            if ($parent === '' || !is_array($children)) continue;
+            foreach ($children as $slug => $label) {
+                $slug = sanitize_text_field(wp_unslash((string) $slug));
+                $label = sanitize_text_field(wp_unslash((string) $label));
+                if ($slug !== '' && $label !== '') $clean['submenus'][$parent][$slug] = $label;
+            }
+            if (empty($clean['submenus'][$parent])) unset($clean['submenus'][$parent]);
+        }
+    }
+    return $clean;
+}
+
+/** Replace a menu title while preserving WordPress count/accessibility badges. */
+function tinti_admin_replace_menu_label($raw, $custom_label) {
+    $decorations = '';
+    if (preg_match_all('/<span\\b[^>]*>.*?<\\/span>/is', (string) $raw, $matches)) {
+        foreach ($matches[0] as $span) {
+            if (preg_match('/awaiting-mod|update-plugins|screen-reader-text|plugin-count|count-/i', $span)) {
+                $decorations .= $span;
+            }
+        }
+    }
+    return esc_html($custom_label) . $decorations;
+}
+
+/** Apply custom names globally without changing menu slugs, capabilities or destination URLs. */
+function tinti_admin_apply_menu_labels() {
+    if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'tinti-admin-menus') return;
+    $labels = get_option('tinti_admin_menu_labels', array());
+    if (!is_array($labels)) return;
+    global $menu, $submenu;
+    if (is_array($menu)) {
+        foreach ($menu as &$item) {
+            if (!is_array($item) || empty($item[2])) continue;
+            $slug = (string) $item[2];
+            if (isset($labels['menus'][$slug]) && $labels['menus'][$slug] !== '') {
+                $item[0] = tinti_admin_replace_menu_label($item[0] ?? '', $labels['menus'][$slug]);
+            }
+            if (empty($submenu[$slug]) || !is_array($submenu[$slug])) continue;
+            foreach ($submenu[$slug] as &$child) {
+                if (!is_array($child) || !isset($child[2])) continue;
+                $child_slug = (string) $child[2];
+                if (isset($labels['submenus'][$slug][$child_slug]) && $labels['submenus'][$slug][$child_slug] !== '') {
+                    $child[0] = tinti_admin_replace_menu_label($child[0] ?? '', $labels['submenus'][$slug][$child_slug]);
+                }
+            }
+            unset($child);
+        }
+        unset($item);
+    }
+}
+add_action('admin_menu', 'tinti_admin_apply_menu_labels', 10050);
+
+add_action('admin_post_tinti_admin_reset_menu_labels', function() {
+    if (!current_user_can('manage_options')) wp_die('Acesso não autorizado.');
+    check_admin_referer('tinti_admin_reset_menu_labels');
+    delete_option('tinti_admin_menu_labels');
+    wp_safe_redirect(add_query_arg(array('page' => 'tinti-admin-menus', 'tinti_labels_reset' => '1'), admin_url('admin.php')));
+    exit;
+});
+
 function tinti_admin_menus_page() {
     if (!current_user_can('manage_options')) return;
     global $menu, $submenu;
@@ -369,6 +450,56 @@ function tinti_admin_menus_page() {
                 <a class="button <?php echo $selected_role === $role_key ? 'button-primary' : ''; ?>" href="<?php echo esc_url(add_query_arg(array('page' => 'tinti-admin-menus', 'role' => $role_key), admin_url('admin.php'))); ?>"><?php echo esc_html(translate_user_role($role_data['name'])); ?></a>
             <?php endforeach; ?>
         </div>
+        <?php $custom_menu_labels = get_option('tinti_admin_menu_labels', array()); ?>
+        <section class="tinti-labels-panel">
+            <h2><span class="dashicons dashicons-edit" aria-hidden="true"></span> Personalizar nomes dos menus</h2>
+            <p>Os nomes originais continuam como padrão. Preencha somente os campos que deseja alterar; deixe em branco para manter o nome original. As alterações são globais para todos os perfis.</p>
+            <form method="post" action="options.php">
+                <?php settings_fields('tinti_admin_menu_labels_group'); ?>
+                <div class="tinti-labels-list">
+                    <?php foreach ($sortable_menu_items as $item) :
+                        if (!is_array($item) || empty($item[2]) || strpos((string) $item[2], 'separator') === 0) continue;
+                        $label_slug = (string) $item[2];
+                        $original_label = tinti_admin_menu_label($item[0] ?? $label_slug);
+                        if ($original_label === '') $original_label = $label_slug;
+                        $custom_label = isset($custom_menu_labels['menus'][$label_slug]) ? $custom_menu_labels['menus'][$label_slug] : '';
+                        $label_children = isset($submenu[$label_slug]) && is_array($submenu[$label_slug]) ? $submenu[$label_slug] : array();
+                        $label_id = 'tinti-label-' . md5($label_slug);
+                    ?>
+                        <div class="tinti-label-item">
+                            <label for="<?php echo esc_attr($label_id); ?>">
+                                <strong><?php echo esc_html($original_label); ?></strong>
+                                <input id="<?php echo esc_attr($label_id); ?>" type="text" maxlength="60" name="tinti_admin_menu_labels[menus][<?php echo esc_attr($label_slug); ?>]" value="<?php echo esc_attr($custom_label); ?>" placeholder="<?php echo esc_attr($original_label); ?>">
+                            </label>
+                            <?php if ($label_children) : ?>
+                                <details class="tinti-label-submenus">
+                                    <summary>Personalizar submenus (<?php echo esc_html(count($label_children)); ?>)</summary>
+                                    <div class="tinti-label-submenu-list">
+                                        <?php foreach ($label_children as $label_child) :
+                                            if (!is_array($label_child) || !isset($label_child[2])) continue;
+                                            $child_label_slug = (string) $label_child[2];
+                                            $child_original = tinti_admin_menu_label($label_child[0] ?? $child_label_slug);
+                                            if ($child_original === '') $child_original = $child_label_slug;
+                                            $child_custom = isset($custom_menu_labels['submenus'][$label_slug][$child_label_slug]) ? $custom_menu_labels['submenus'][$label_slug][$child_label_slug] : '';
+                                            $child_id = 'tinti-label-' . md5($label_slug . '|' . $child_label_slug);
+                                        ?>
+                                            <label for="<?php echo esc_attr($child_id); ?>">
+                                                <span><?php echo esc_html($child_original); ?></span>
+                                                <input id="<?php echo esc_attr($child_id); ?>" type="text" maxlength="60" name="tinti_admin_menu_labels[submenus][<?php echo esc_attr($label_slug); ?>][<?php echo esc_attr($child_label_slug); ?>]" value="<?php echo esc_attr($child_custom); ?>" placeholder="<?php echo esc_attr($child_original); ?>">
+                                            </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </details>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <p class="tinti-labels-footer">
+                    <?php submit_button('Salvar nomes personalizados', 'primary', 'submit', false); ?>
+                    <a class="button button-secondary" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=tinti_admin_reset_menu_labels'), 'tinti_admin_reset_menu_labels')); ?>">Restaurar todos os nomes originais</a>
+                </p>
+            </form>
+        </section>
         <section class="tinti-order-panel">
             <h2><span class="dashicons dashicons-sort" aria-hidden="true"></span> Organizar menu lateral</h2>
             <p>Arraste os itens para definir a ordem do menu. Essa organização será aplicada a todos os perfis; os menus ocultos por perfil continuarão ocultos.</p>
