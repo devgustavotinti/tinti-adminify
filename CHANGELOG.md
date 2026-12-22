@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.5.1
+- Ícones padrão do menu lateral em cinza escuro (#625B6B), com hover roxo e item selecionado em lilás suave.
+- Atualizados os identificadores de versão dos arquivos CSS/JS para renovar o cache do navegador.
+
+
 ## 4.5.0
 - Controle de menus com dois blocos independentes, cada um em duas colunas responsivas.
 - Corrigido carregamento de CSS e JavaScript pela identificação real das páginas administrativas.
