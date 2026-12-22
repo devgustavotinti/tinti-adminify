@@ -137,7 +137,7 @@ body.tinti-modern #adminmenu li.tinti-brand > a.tinti-brand-link:active .dashico
 }
 
 
-/* 4.5.1: readable default menu icons with Tinti purple interaction states. */
+/* 4.5.1: readable default menu icons with Tinti purple interaction states; cache-busted release build. */
 body.tinti-modern #adminmenu .wp-menu-image:before,
 body.tinti-modern #adminmenu .wp-menu-image .dashicons {
     color: #625B6B !important;
